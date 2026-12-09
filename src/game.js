@@ -56,7 +56,44 @@
       ],
       moving: true
     },
-    ];
+    {
+      name: 'Vanishing bridge',
+      time: 45,
+      runes: 4,
+      spawn: { x: 65, y: 430 },
+      goal: { x: 875, y: 390 },
+      platforms: [
+        [0, 480, 170, 60],
+        [280, 455, 125, 25],
+        [500, 420, 125, 25],
+        [735, 455, 225, 85]
+      ],
+      hazards: [
+        [430, 485, 70, 25]
+      ],
+      moving: false,
+      vanishing: true
+    },
+    {
+      name: 'Shifting chambers',
+      time: 45,
+      runes: 4,
+      spawn: { x: 65, y: 430 },
+      goal: { x: 875, y: 390 },
+      platforms: [
+        [0, 480, 170, 60],
+        [300, 440, 130, 25],
+        [550, 390, 130, 25],
+        [790, 450, 170, 90]
+      ],
+      hazards: [
+        [455, 475, 65, 25],
+        [700, 440, 45, 25]
+      ],
+      moving: true,
+      movingHazards: true
+    }
+  ];
 
   let level = 0;
   let player;
