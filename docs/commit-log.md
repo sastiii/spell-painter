@@ -20,3 +20,4 @@
 - Phase 06.3: Add Web Audio synthesizer feedback and sound toggle
 - Phase 07.1: Add Level 1 (First strokes) and Level 2 (Shifting script)
 - Phase 07.2: Add Level 3 (Vanishing bridge) and Level 4 (Shifting chambers)
+- Phase 07.3: Add Level 5 (Master spell trial) combining all mechanics

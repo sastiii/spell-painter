@@ -92,6 +92,27 @@
       ],
       moving: true,
       movingHazards: true
+    },
+    {
+      name: 'Master spell trial',
+      time: 55,
+      runes: 5,
+      spawn: { x: 65, y: 430 },
+      goal: { x: 885, y: 390 },
+      platforms: [
+        [0, 480, 150, 60],
+        [260, 450, 100, 25],
+        [475, 410, 100, 25],
+        [690, 450, 100, 25],
+        [820, 450, 140, 90]
+      ],
+      hazards: [
+        [390, 480, 65, 25],
+        [610, 480, 65, 25]
+      ],
+      moving: true,
+      movingHazards: true,
+      vanishing: true
     }
   ];
 
