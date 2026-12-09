@@ -27,3 +27,4 @@
 - Phase 09.1: Refine mobile responsive layout and touch-action canvas rules
 - Phase 09.2: Add semantic button types, aria-pressed state, and focus rings
 - Phase 09.3: Allow viewport zoom and clean up accessible HTML attributes
+- Phase 10.1: Update README for all five stages, controls, and setup
