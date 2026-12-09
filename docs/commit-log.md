@@ -10,3 +10,4 @@
 - Phase 03.2: Implement horizontal movement, friction, and bounds clamping
 - Phase 03.3: Apply gravity integration and pit-fall respawn handling
 - Phase 04.1: Implement ground detection and one-way platform landing
+- Phase 04.2: Add jump impulse and prevent browser key scroll
