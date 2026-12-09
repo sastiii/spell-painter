@@ -1,20 +1,16 @@
 (() => {
   'use strict';
-  const canvas = document.querySelector('#game');
-  const W = canvas.width;
-  const H = canvas.height;
-  const spawn = { x: 70, y: 430 };
-  const player = { x: spawn.x, y: spawn.y, w: 28, h: 38, vx: 0, vy: 0 };
-  function integrateGravity(dt) {
-    player.vy += 1050 * dt;
-    player.x = Math.max(0, Math.min(W - player.w, player.x + player.vx * dt));
-    player.y += player.vy * dt;
-    if (player.y > H + 30) {
-      player.x = spawn.x;
-      player.y = spawn.y;
-      player.vx = 0;
-      player.vy = 0;
+  const player = { x: 70, y: 430, w: 28, h: 38, vx: 0, vy: 0, ground: false };
+  const platforms = [{ x: 0, y: 480, w: 250, h: 60 }];
+  function resolveLanding(oldY) {
+    player.ground = false;
+    for (const p of platforms) {
+      if (player.vy >= 0 && oldY + player.h <= p.y + 10 && player.y + player.h >= p.y && player.x + player.w > p.x && player.x < p.x + p.w) {
+        player.y = p.y - player.h;
+        player.vy = 0;
+        player.ground = true;
+      }
     }
   }
-  integrateGravity(0.016);
+  resolveLanding(430);
 })();
