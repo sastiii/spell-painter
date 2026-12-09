@@ -18,3 +18,4 @@
 - Phase 06.1: Wire live stage, timer, score, and rune HUD updates
 - Phase 06.2: Add countdown defeat trigger and time-bonus scoring
 - Phase 06.3: Add Web Audio synthesizer feedback and sound toggle
+- Phase 07.1: Add Level 1 (First strokes) and Level 2 (Shifting script)
