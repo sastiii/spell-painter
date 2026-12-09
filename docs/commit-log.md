@@ -2,3 +2,4 @@
 
 - Phase 01.1: Initialize Spell Painter repository and base HTML shell
 - Phase 01.2: Add base dark arcane theme styling and layout
+- Phase 01.3: Add initial README and 10-phase development plan
