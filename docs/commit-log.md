@@ -8,3 +8,4 @@
 - Phase 02.3: Render player character and visual styling details
 - Phase 03.1: Add keyboard input tracking with focus-blur reset
 - Phase 03.2: Implement horizontal movement, friction, and bounds clamping
+- Phase 03.3: Apply gravity integration and pit-fall respawn handling
