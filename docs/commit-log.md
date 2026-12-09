@@ -12,3 +12,4 @@
 - Phase 04.1: Implement ground detection and one-way platform landing
 - Phase 04.2: Add jump impulse and prevent browser key scroll
 - Phase 04.3: Implement hazard AABB collision and time-penalty respawn
+- Phase 05.1: Track pointer drawing coordinates and active rune stroke
