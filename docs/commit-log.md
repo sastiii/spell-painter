@@ -22,3 +22,4 @@
 - Phase 07.2: Add Level 3 (Vanishing bridge) and Level 4 (Shifting chambers)
 - Phase 07.3: Add Level 5 (Master spell trial) combining all mechanics
 - Phase 08.1: Implement level completion and final victory overlays
+- Phase 08.2: Prevent duplicate animation frames on restart and reset state
