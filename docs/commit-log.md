@@ -24,3 +24,4 @@
 - Phase 08.1: Implement level completion and final victory overlays
 - Phase 08.2: Prevent duplicate animation frames on restart and reset state
 - Phase 08.3: Ensure goal platforms stay solid and vanishing bridges fade
+- Phase 09.1: Refine mobile responsive layout and touch-action canvas rules

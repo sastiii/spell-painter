@@ -255,11 +255,6 @@ canvas {
   color: white;
 }
 
-button:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
-
 footer {
   display: flex;
   justify-content: space-between;
@@ -269,3 +264,56 @@ footer {
   padding: 15px 4px;
 }
 
+@media (max-width: 650px) {
+  .shell {
+    width: calc(100% - 20px);
+    margin: 12px auto;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .brand p {
+    font-size: 9px;
+  }
+
+  .hud {
+    padding: 13px;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  }
+
+  .hud strong {
+    font-size: 14px;
+  }
+
+  .controls {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 15px;
+  }
+
+  .control-copy span {
+    line-height: 1.6;
+  }
+
+  .control-buttons {
+    width: 100%;
+  }
+
+  .secondary {
+    flex: 1;
+  }
+
+  .overlay-panel {
+    padding: 16px;
+  }
+
+  .overlay p:not(.eyebrow) {
+    font-size: 12px;
+  }
+
+  footer {
+    font-size: 9px;
+  }
+}
