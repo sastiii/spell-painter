@@ -1,2 +1,271 @@
-:root { --bg: #11101b; --text: #f5f2ff; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #11101b;
+  --panel: #1b1a28;
+  --line: #333143;
+  --muted: #9290a6;
+  --text: #f5f2ff;
+  --violet: #a78bfa;
+  --cyan: #6ee7f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -20%, #30264a 0, transparent 55%), var(--bg);
+  color: var(--text);
+  font-family: Manrope, system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+.shell {
+  width: min(1120px, calc(100% - 36px));
+  margin: 28px auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.sigil {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #65548b;
+  border-radius: 14px;
+  color: var(--violet);
+  font-size: 25px;
+  background: #272139;
+}
+
+.brand h1 {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+
+.brand p {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 3px 0 0;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pill {
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: 1px;
+  color: #d4c6ff;
+  background: #2c2441;
+  border: 1px solid #574673;
+  padding: 9px 12px;
+  border-radius: 30px;
+}
+
+.icon-btn,
+.secondary {
+  background: #242331;
+  border: 1px solid #3c394d;
+  color: #d7d2e8;
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.icon-btn {
+  font-size: 18px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.icon-btn[aria-pressed='false'] {
+  color: #777388;
+}
+
+.game-card {
+  border: 1px solid #343143;
+  border-radius: 20px;
+  background: #191823;
+  overflow: hidden;
+  box-shadow: 0 22px 70px #0003;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 18px 24px;
+  border-bottom: 1px solid #302e3e;
+  gap: 12px;
+}
+
+.hud div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hud small {
+  font: 10px 'DM Mono', monospace;
+  color: #8d899f;
+  letter-spacing: 1.3px;
+}
+
+.hud strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.hud div:not(:first-child) strong {
+  font-family: 'DM Mono', monospace;
+}
+
+.canvas-wrap {
+  position: relative;
+  background: #11111c;
+  line-height: 0;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(90deg, #11101be8, #11101b99);
+  line-height: normal;
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay-panel {
+  text-align: center;
+  max-width: 440px;
+  padding: 28px;
+}
+
+.orb {
+  font-size: 42px;
+  color: var(--cyan);
+  filter: drop-shadow(0 0 18px #6ee7f588);
+  margin-bottom: 8px;
+}
+
+.eyebrow {
+  font: 10px 'DM Mono', monospace;
+  color: var(--violet);
+  letter-spacing: 2.5px;
+}
+
+.overlay h2 {
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+
+.overlay p:not(.eyebrow) {
+  color: #aaa7bb;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.primary {
+  margin-top: 16px;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: linear-gradient(120deg, #9b7bf0, #6b8ff2);
+  color: white;
+  font: 700 14px Manrope, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 8px 30px #8970df33;
+}
+
+.primary span {
+  margin-left: 18px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+}
+
+.control-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.control-copy strong {
+  font-size: 13px;
+}
+
+.control-copy span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.control-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.secondary {
+  font-size: 12px;
+  padding: 10px 13px;
+  white-space: nowrap;
+}
+
+.secondary:hover,
+.icon-btn:hover {
+  border-color: #75639e;
+  color: white;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  color: #777388;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  padding: 15px 4px;
+}
+
