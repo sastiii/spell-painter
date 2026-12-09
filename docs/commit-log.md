@@ -23,3 +23,4 @@
 - Phase 07.3: Add Level 5 (Master spell trial) combining all mechanics
 - Phase 08.1: Implement level completion and final victory overlays
 - Phase 08.2: Prevent duplicate animation frames on restart and reset state
+- Phase 08.3: Ensure goal platforms stay solid and vanishing bridges fade
