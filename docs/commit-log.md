@@ -4,3 +4,4 @@
 - Phase 01.2: Add base dark arcane theme styling and layout
 - Phase 01.3: Add initial README and 10-phase development plan
 - Phase 02.1: Set up canvas context, grid background, and render loop
+- Phase 02.2: Render stage platforms, hazards, and glowing portal
