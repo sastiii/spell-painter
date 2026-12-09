@@ -1,7 +1,10 @@
 (() => {
   'use strict';
-  function scoreClear(score, time) {
-    return score + Math.ceil(time * 2);
-  }
-  scoreClear(10, 42.3);
+  const soundBtn = document.getElementById('soundBtn');
+  let sound = true;
+  soundBtn.addEventListener('click', () => {
+    sound = !sound;
+    soundBtn.textContent = sound ? '♫' : '♪';
+    soundBtn.setAttribute('aria-pressed', String(sound));
+  });
 })();

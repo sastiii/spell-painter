@@ -17,3 +17,4 @@
 - Phase 05.3: Handle pointercancel, rune clamping, and clear-rune action
 - Phase 06.1: Wire live stage, timer, score, and rune HUD updates
 - Phase 06.2: Add countdown defeat trigger and time-bonus scoring
+- Phase 06.3: Add Web Audio synthesizer feedback and sound toggle
