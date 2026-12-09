@@ -13,3 +13,4 @@
 - Phase 04.2: Add jump impulse and prevent browser key scroll
 - Phase 04.3: Implement hazard AABB collision and time-penalty respawn
 - Phase 05.1: Track pointer drawing coordinates and active rune stroke
+- Phase 05.2: Conjure timed rune platforms from completed strokes
