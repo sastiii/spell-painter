@@ -11,3 +11,4 @@
 - Phase 03.3: Apply gravity integration and pit-fall respawn handling
 - Phase 04.1: Implement ground detection and one-way platform landing
 - Phase 04.2: Add jump impulse and prevent browser key scroll
+- Phase 04.3: Implement hazard AABB collision and time-penalty respawn
