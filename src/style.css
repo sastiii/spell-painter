@@ -1,0 +1,2 @@
+:root { --bg: #11101b; --text: #f5f2ff; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; }

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spell Painter — G0434</title>
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="sigil">✦</span>
+        <div><h1>Spell Painter</h1><p>G0434 · Arcane platform trials</p></div>
+      </div>
+      <div class="top-actions">
+        <span class="pill" id="levelTag">LEVEL 1</span>
+        <button id="soundBtn" class="icon-btn">♫</button>
+      </div>
+    </header>
+    <section class="game-card">
+      <div class="hud">
+        <div><small>STAGE</small><strong id="stageName">First strokes</strong></div>
+        <div><small>TIME</small><strong id="timer">60.0</strong></div>
+        <div><small>SCORE</small><strong id="score">000</strong></div>
+        <div><small>RUNES</small><strong id="runes">3</strong></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="960" height="540"></canvas>
+        <div id="overlay" class="overlay">
+          <div class="overlay-panel">
+            <h2 id="overlayTitle">Paint your way forward</h2>
+            <p id="overlayText">Draw a rune to conjure a temporary platform.</p>
+            <button id="startBtn" class="primary">Begin trial</button>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-copy"><strong>Spell painter</strong><span>Drag to draw · WASD / arrows to move · Space to jump</span></div>
+        <div class="control-buttons"><button id="clearBtn" class="secondary">Clear rune</button><button id="restartBtn" class="secondary">Restart</button></div>
+      </div>
+    </section>
+  </main>
+  <script src="src/game.js"></script>
+</body>
+</html>
