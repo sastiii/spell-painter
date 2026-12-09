@@ -6,3 +6,4 @@
 - Phase 02.1: Set up canvas context, grid background, and render loop
 - Phase 02.2: Render stage platforms, hazards, and glowing portal
 - Phase 02.3: Render player character and visual styling details
+- Phase 03.1: Add keyboard input tracking with focus-blur reset
