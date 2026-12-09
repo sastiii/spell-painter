@@ -14,3 +14,4 @@
 - Phase 04.3: Implement hazard AABB collision and time-penalty respawn
 - Phase 05.1: Track pointer drawing coordinates and active rune stroke
 - Phase 05.2: Conjure timed rune platforms from completed strokes
+- Phase 05.3: Handle pointercancel, rune clamping, and clear-rune action
