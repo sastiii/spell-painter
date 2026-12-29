@@ -308,7 +308,19 @@
 
     for (const plat of platforms) {
       if (plat.rune && plat.activeTimer > 0) {
+        const prev = plat.activeTimer;
         plat.activeTimer = Math.max(0, plat.activeTimer - dt);
+
+        // Ambient glowing particles along active platform
+        if (Math.random() < 0.28) {
+          const px = plat.x + Math.random() * plat.w;
+          particles.emit(px, plat.y + 4, plat.color, 1, 35, 2.8, 0.45);
+        }
+
+        // Dissolve burst when disappearing
+        if (prev > 0 && plat.activeTimer === 0) {
+          particles.emit(plat.x + plat.w / 2, plat.y + plat.h / 2, plat.color, 14, 95, 3.5, 0.4);
+        }
       }
     }
 
@@ -342,15 +354,24 @@
       if (plat.rune && plat.activeTimer <= 0) continue;
 
       ctx.save();
-      const fadeAlpha = plat.rune && plat.activeTimer < 1.5 ? Math.max(0.15, plat.activeTimer / 1.5) : 1;
-      ctx.globalAlpha = fadeAlpha;
-      ctx.fillStyle = '#22183a';
-      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-
       if (plat.rune) {
+        const age = 8.0 - plat.activeTimer;
+        const appearProgress = Math.min(1, age / 0.28);
+        const disappearAlpha = plat.activeTimer < 1.5 ? Math.max(0, plat.activeTimer / 1.5) : 1;
+
+        const cx = plat.x + plat.w / 2;
+        const cy = plat.y + plat.h / 2;
+        ctx.translate(cx, cy);
+        ctx.scale(appearProgress, 0.6 + 0.4 * appearProgress);
+        ctx.translate(-cx, -cy);
+        ctx.globalAlpha = appearProgress * disappearAlpha;
+
+        ctx.fillStyle = '#22183a';
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+
         ctx.fillStyle = plat.color;
         ctx.shadowColor = plat.color;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 16;
         ctx.fillRect(plat.x, plat.y, plat.w, 6);
         ctx.strokeStyle = plat.color;
         ctx.lineWidth = 2;
@@ -363,6 +384,8 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillText(plat.glyph, plat.x + plat.w / 2, plat.y + 17);
       } else {
+        ctx.fillStyle = '#22183a';
+        ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
         ctx.fillStyle = '#4c2c85';
         ctx.fillRect(plat.x, plat.y, plat.w, 6);
         ctx.strokeStyle = 'rgba(229, 184, 75, 0.45)';
