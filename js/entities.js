@@ -18,7 +18,7 @@ window.SpellPainter.Entities = (() => {
       this.maxHp = 100;
       this.mana = 100;
       this.maxMana = 100;
-      this.manaRegen = 16;
+      this.manaRegen = 10;
       this.shieldTimer = 0;
       this.invulnTimer = 0;
       this.castTimer = 0;
