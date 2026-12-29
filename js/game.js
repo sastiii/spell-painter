@@ -8,6 +8,7 @@
   // UI Elements
   const hud = document.getElementById('hud');
   const spellbook = document.getElementById('spellbook');
+  const mobileControls = document.getElementById('mobile-controls');
   const startScreen = document.getElementById('start-screen');
   const levelSelectScreen = document.getElementById('level-select-screen');
   const instructionsScreen = document.getElementById('instructions-screen');
@@ -118,6 +119,7 @@
     gameoverScreen.classList.add('hidden');
     hud.classList.remove('hidden');
     spellbook.classList.remove('hidden');
+    if (mobileControls) mobileControls.classList.remove('hidden');
     updateHUD();
   }
 
@@ -478,6 +480,7 @@
     if (sub) sub.textContent = reason;
     hud.classList.add('hidden');
     spellbook.classList.add('hidden');
+    if (mobileControls) mobileControls.classList.add('hidden');
     gameoverScreen.classList.remove('hidden');
   }
 
@@ -851,6 +854,22 @@
     });
   }
   btnResume.addEventListener('click', togglePause);
+  function bindTouchKey(id, code) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const press = (e) => { e.preventDefault(); keys[code] = true; };
+    const release = (e) => { e.preventDefault(); keys[code] = false; };
+    el.addEventListener('touchstart', press, { passive: false });
+    el.addEventListener('touchend', release, { passive: false });
+    el.addEventListener('touchcancel', release, { passive: false });
+    el.addEventListener('mousedown', press);
+    el.addEventListener('mouseup', release);
+    el.addEventListener('mouseleave', release);
+  }
+  bindTouchKey('btn-touch-left', 'ArrowLeft');
+  bindTouchKey('btn-touch-right', 'ArrowRight');
+  bindTouchKey('btn-touch-jump', 'Space');
+
   btnPause.addEventListener('click', togglePause);
   btnMute.addEventListener('click', () => {
     Audio.toggleMute();

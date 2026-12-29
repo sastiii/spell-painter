@@ -408,7 +408,63 @@ html, body {
   50% { box-shadow: 0 6px 28px rgba(229, 184, 75, 0.7); }
 }
 
+/* Mobile Touch Controls */
+#mobile-controls {
+  display: none;
+  position: absolute;
+  bottom: 74px;
+  left: 16px;
+  right: 16px;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.mobile-move-group {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: rgba(18, 14, 32, 0.78);
+  color: var(--gold);
+  font-size: 20px;
+  font-weight: 700;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.touch-btn:active {
+  background: rgba(155, 93, 229, 0.45);
+  transform: scale(0.94);
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  #mobile-controls:not(.hidden) {
+    display: flex;
+  }
+}
+
 @media (max-width: 640px) {
+  #hud {
+    padding: 10px 12px;
+  }
+  .hud-left {
+    padding: 6px 10px;
+  }
+  .wave-badge, .score-badge {
+    padding: 6px 10px;
+  }
+  #wave-number, #score-number, #time-number {
+    font-size: 16px;
+  }
   #spellbook {
     gap: 6px;
     padding: 6px 8px;
