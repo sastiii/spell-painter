@@ -820,6 +820,10 @@
       state = 'playing';
       player.x = world.width / 2;
       player.y = world.height - 100;
+      player.vx = 0;
+      player.vy = 0;
+      player.hp = player.maxHp;
+      player.mana = player.maxMana;
       startWave(wave + 1);
     });
   }
@@ -850,6 +854,7 @@
       pauseScreen.classList.add('hidden');
       hud.classList.add('hidden');
       spellbook.classList.add('hidden');
+      if (mobileControls) mobileControls.classList.add('hidden');
       startScreen.classList.remove('hidden');
     });
   }

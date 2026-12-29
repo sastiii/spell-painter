@@ -33,7 +33,7 @@ window.SpellPainter.GestureRecognizer = (() => {
     const angle = Math.atan2(end.y - start.y, end.x - start.x);
 
     // 1. Circle: closed loop (start & end close relative to path length & bounding box)
-    if (startEndDist < diag * 0.45 && pathLen > diag * 1.8 && width > 28 && height > 28) {
+    if (startEndDist < diag * 0.55 && pathLen > diag * 1.65 && width > 24 && height > 24) {
       return { spell: 'shield', center, angle };
     }
 
@@ -44,7 +44,7 @@ window.SpellPainter.GestureRecognizer = (() => {
     }
 
     // 3. Vertical Line (Frost Nova): mostly vertical stroke
-    if (height > width * 1.75 && straightness >= 0.72) {
+    if (height > width * 1.45 && straightness >= 0.72) {
       return { spell: 'frost', center, angle };
     }
 
