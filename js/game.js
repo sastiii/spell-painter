@@ -44,12 +44,12 @@
   const world = { width: 2200, height: 1000 };
   const camera = { x: 0, y: 0 };
   const platforms = [
-    { x: 0, y: 940, w: 2200, h: 60 },
-    { x: 260, y: 780, w: 260, h: 22 },
-    { x: 680, y: 650, w: 280, h: 22 },
-    { x: 1120, y: 740, w: 300, h: 22 },
-    { x: 1560, y: 610, w: 260, h: 22 },
-    { x: 900, y: 500, w: 240, h: 22 }
+    { x: 0, y: 940, w: 2200, h: 60, rune: null, activeTimer: Infinity },
+    { x: 260, y: 780, w: 260, h: 22, rune: 'bolt', glyph: '—', color: '#ff6b35', activeTimer: 0 },
+    { x: 680, y: 650, w: 280, h: 22, rune: 'lightning', glyph: '∧', color: '#facc15', activeTimer: 0 },
+    { x: 1120, y: 740, w: 300, h: 22, rune: 'frost', glyph: '|', color: '#60a5fa', activeTimer: 0 },
+    { x: 1560, y: 610, w: 260, h: 22, rune: 'shield', glyph: '○', color: '#9b5de5', activeTimer: 0 },
+    { x: 900, y: 500, w: 240, h: 22, rune: 'lightning', glyph: '∧', color: '#facc15', activeTimer: 0 }
   ];
 
   let keys = {};
@@ -148,6 +148,15 @@
     player.triggerCast(angle);
     Audio.playCast(spell);
     highlightSpell(spell);
+
+    // Activate matching magical platforms
+    for (const plat of platforms) {
+      if (plat.rune === spell) {
+        plat.activeTimer = 8.0;
+        particles.emit(plat.x + plat.w / 2, plat.y, plat.color, 16, 120, 4, 0.45);
+        particles.addText(plat.x + plat.w / 2, plat.y - 16, `${spell.toUpperCase()} PLATFORM!`, plat.color, 14);
+      }
+    }
 
     if (spell === 'bolt') {
       projectiles.push(new Projectile(player.x, player.y, angle, 500, 38, '#ff6b35'));
@@ -297,6 +306,12 @@
       if (fadeStrokes[i].life <= 0) fadeStrokes.splice(i, 1);
     }
 
+    for (const plat of platforms) {
+      if (plat.rune && plat.activeTimer > 0) {
+        plat.activeTimer = Math.max(0, plat.activeTimer - dt);
+      }
+    }
+
     particles.update(dt);
     updateHUD();
   }
@@ -324,13 +339,37 @@
 
     // Draw platforms
     for (const plat of platforms) {
+      const isActive = !plat.rune || plat.activeTimer > 0;
+      ctx.save();
+      ctx.globalAlpha = isActive ? 1 : 0.45;
       ctx.fillStyle = '#22183a';
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
-      ctx.fillStyle = '#4c2c85';
-      ctx.fillRect(plat.x, plat.y, plat.w, 6);
-      ctx.strokeStyle = 'rgba(229, 184, 75, 0.45)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+
+      if (plat.rune) {
+        ctx.fillStyle = isActive ? plat.color : '#4c2c85';
+        if (isActive) {
+          ctx.shadowColor = plat.color;
+          ctx.shadowBlur = 14;
+        }
+        ctx.fillRect(plat.x, plat.y, plat.w, 6);
+        ctx.strokeStyle = isActive ? plat.color : 'rgba(229, 184, 75, 0.35)';
+        ctx.lineWidth = isActive ? 2 : 1.5;
+        ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+
+        // Draw rune glyph in center of platform
+        ctx.shadowBlur = 0;
+        ctx.font = "bold 14px 'Segoe UI', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isActive ? '#ffffff' : 'rgba(244, 239, 230, 0.6)';
+        ctx.fillText(plat.glyph, plat.x + plat.w / 2, plat.y + 17);
+      } else {
+        ctx.fillStyle = '#4c2c85';
+        ctx.fillRect(plat.x, plat.y, plat.w, 6);
+        ctx.strokeStyle = 'rgba(229, 184, 75, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+      }
+      ctx.restore();
     }
 
     for (const s of shockwaves) {
