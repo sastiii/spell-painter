@@ -186,6 +186,7 @@
     player.triggerCast(angle);
     Audio.playCast(spell);
     highlightSpell(spell);
+    score += 25; // Successful spell drawing bonus
 
     const spellNames = {
       bolt: '✨ Firebolt Cast!',
@@ -213,8 +214,9 @@
       if (plat.rune === spell) {
         plat.activeTimer = 8.0;
         activatedAny = true;
+        score += 15; // Platform activation bonus
         particles.emit(plat.x + plat.w / 2, plat.y, plat.color, 16, 120, 4, 0.45);
-        particles.addText(plat.x + plat.w / 2, plat.y - 16, `${spell.toUpperCase()} PLATFORM!`, plat.color, 14);
+        particles.addText(plat.x + plat.w / 2, plat.y - 16, `${spell.toUpperCase()} +15`, plat.color, 14);
       }
     }
     if (activatedAny) Audio.playPlatformActivate();
