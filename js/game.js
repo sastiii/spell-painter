@@ -43,6 +43,7 @@
   let projectiles = [];
   let lightningBolts = [];
   let shockwaves = [];
+  let hazards = [];
   let particles = new ParticleSystem();
   let environment = new Environment(window.innerWidth, window.innerHeight);
 
@@ -115,8 +116,25 @@
     spawnTimer = w === 1 ? 1.5 : 0.5;
     waveNumberEl.textContent = wave;
     Audio.playWave();
-    const label = w === 1 ? 'Level 1: Sanctum Training' : `Level ${wave}`;
+    const label = w === 1 ? 'Level 1: Sanctum Training' : `Level ${w}: Shifting Sanctum`;
     particles.addText(canvas.width / 2, canvas.height / 2 - 60, label, '#e5b84b', 24);
+
+    // Level 2+: add moving arcane hazards & shifting stage geometry
+    hazards = [];
+    if (w >= 2) {
+      hazards = [
+        { baseX: 520, baseY: 720, x: 520, y: 720, rangeX: 140, rangeY: 0, speed: 1.8, radius: 14 },
+        { baseX: 980, baseY: 590, x: 980, y: 590, rangeX: 0, rangeY: 95, speed: 2.1, radius: 14 },
+        { baseX: 1400, baseY: 660, x: 1400, y: 660, rangeX: 160, rangeY: 0, speed: 2.0, radius: 15 }
+      ];
+      for (const plat of platforms) {
+        if (plat.rune) {
+          plat.baseX = plat.baseX ?? plat.x;
+          plat.shiftRange = 65;
+          plat.shiftSpeed = 1.2;
+        }
+      }
+    }
   }
 
   function spawnEnemy() {
@@ -349,6 +367,9 @@
     }
 
     for (const plat of platforms) {
+      if (plat.rune && plat.shiftRange) {
+        plat.x = plat.baseX + Math.sin(environment.time * plat.shiftSpeed) * plat.shiftRange;
+      }
       if (plat.rune && plat.activeTimer > 0) {
         const prev = plat.activeTimer;
         plat.activeTimer = Math.max(0, plat.activeTimer - dt);
@@ -362,6 +383,24 @@
         // Dissolve burst when disappearing
         if (prev > 0 && plat.activeTimer === 0) {
           particles.emit(plat.x + plat.w / 2, plat.y + plat.h / 2, plat.color, 14, 95, 3.5, 0.4);
+        }
+      }
+    }
+
+    // Moving hazards (Level 2+)
+    for (const h of hazards) {
+      h.x = h.baseX + Math.sin(environment.time * h.speed) * h.rangeX;
+      h.y = h.baseY + Math.cos(environment.time * h.speed) * h.rangeY;
+      if (Math.hypot(h.x - player.x, h.y - player.y) < h.radius + player.radius) {
+        if (player.shieldTimer <= 0 && player.invulnTimer <= 0) {
+          player.hp -= 15;
+          player.invulnTimer = 0.7;
+          Audio.playPlayerHit();
+          particles.emit(player.x, player.y, '#e63946', 14, 150, 4, 0.4);
+          if (player.hp <= 0) {
+            triggerGameOver();
+            return;
+          }
         }
       }
     }
@@ -483,6 +522,20 @@
     }
 
     for (const e of enemies) e.draw(ctx);
+    for (const h of hazards) {
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.shadowColor = '#e63946';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.arc(0, 0, h.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
     for (const p of projectiles) p.draw(ctx);
     if (player) player.draw(ctx);
 
