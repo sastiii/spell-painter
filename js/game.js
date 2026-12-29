@@ -9,6 +9,7 @@
   const hud = document.getElementById('hud');
   const spellbook = document.getElementById('spellbook');
   const startScreen = document.getElementById('start-screen');
+  const levelSelectScreen = document.getElementById('level-select-screen');
   const instructionsScreen = document.getElementById('instructions-screen');
   const pauseScreen = document.getElementById('pause-screen');
   const victoryScreen = document.getElementById('victory-screen');
@@ -28,6 +29,10 @@
   const btnNextLevel = document.getElementById('btn-next-level');
 
   const btnStart = document.getElementById('btn-start');
+  const btnLevelSelect = document.getElementById('btn-level-select');
+  const btnPlayLvl1 = document.getElementById('btn-play-lvl1');
+  const btnPlayLvl2 = document.getElementById('btn-play-lvl2');
+  const btnCloseLevels = document.getElementById('btn-close-levels');
   const btnInstructions = document.getElementById('btn-instructions');
   const btnCloseInstructions = document.getElementById('btn-close-instructions');
   const btnStartSound = document.getElementById('btn-start-sound');
@@ -91,7 +96,7 @@
   window.addEventListener('resize', resize);
   resize();
 
-  function startGame() {
+  function startGame(startLevel = 1) {
     Audio.init();
     Audio.startMusic();
     player = new Player(world.width / 2, world.height - 100);
@@ -103,11 +108,12 @@
     shockwaves = [];
     particles = new ParticleSystem();
     score = 0;
-    wave = 1;
-    startWave(1);
+    wave = startLevel;
+    startWave(startLevel);
 
     state = 'playing';
     startScreen.classList.add('hidden');
+    if (levelSelectScreen) levelSelectScreen.classList.add('hidden');
     pauseScreen.classList.add('hidden');
     gameoverScreen.classList.add('hidden');
     hud.classList.remove('hidden');
@@ -331,6 +337,10 @@
       score += timeBonus;
       particles.emit(portal.x, portal.y, '#e5b84b', 36, 200, 5, 0.7);
       Audio.playVictory();
+      const unlocked = Number(localStorage.getItem('spellPainterUnlockedLevel') || 1);
+      if (wave + 1 > unlocked) {
+        localStorage.setItem('spellPainterUnlockedLevel', String(wave + 1));
+      }
       state = 'victory';
       if (victoryScoreEl) victoryScoreEl.textContent = score;
       if (victoryBonusEl) victoryBonusEl.textContent = `+${timeBonus}`;
@@ -770,7 +780,37 @@
     if (btnPauseSound) btnPauseSound.textContent = label;
   }
 
-  btnStart.addEventListener('click', startGame);
+  function refreshLevelButtons() {
+    const unlocked = Number(localStorage.getItem('spellPainterUnlockedLevel') || 1);
+    if (btnPlayLvl2) {
+      if (unlocked >= 2) {
+        btnPlayLvl2.textContent = '▶ Level 2: Shifting Sanctum';
+        btnPlayLvl2.disabled = false;
+        btnPlayLvl2.style.opacity = '1';
+      } else {
+        btnPlayLvl2.textContent = '🔒 Level 2 (Complete Level 1)';
+        btnPlayLvl2.disabled = true;
+        btnPlayLvl2.style.opacity = '0.5';
+      }
+    }
+  }
+
+  btnStart.addEventListener('click', () => startGame(1));
+  if (btnLevelSelect) {
+    btnLevelSelect.addEventListener('click', () => {
+      refreshLevelButtons();
+      startScreen.classList.add('hidden');
+      levelSelectScreen.classList.remove('hidden');
+    });
+  }
+  if (btnPlayLvl1) btnPlayLvl1.addEventListener('click', () => startGame(1));
+  if (btnPlayLvl2) btnPlayLvl2.addEventListener('click', () => startGame(2));
+  if (btnCloseLevels) {
+    btnCloseLevels.addEventListener('click', () => {
+      levelSelectScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+  }
   if (btnNextLevel) {
     btnNextLevel.addEventListener('click', () => {
       victoryScreen.classList.add('hidden');
