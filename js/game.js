@@ -131,6 +131,7 @@
     }
 
     player.mana -= cost;
+    player.triggerCast(angle);
     Audio.playCast(spell);
     highlightSpell(spell);
 
@@ -199,7 +200,7 @@
     environment.update(dt);
     if (state !== 'playing') return;
 
-    player.update(dt, keys, canvas);
+    player.update(dt, keys, canvas, particles);
 
     // Wave spawning
     if (enemiesToSpawn > 0) {

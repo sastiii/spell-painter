@@ -5,8 +5,12 @@ window.SpellPainter.Entities = (() => {
     constructor(x, y) {
       this.x = x;
       this.y = y;
+      this.vx = 0;
+      this.vy = 0;
       this.radius = 18;
-      this.speed = 210;
+      this.maxSpeed = 240;
+      this.accel = 1600;
+      this.friction = 10;
       this.hp = 100;
       this.maxHp = 100;
       this.mana = 100;
@@ -14,10 +18,23 @@ window.SpellPainter.Entities = (() => {
       this.manaRegen = 16;
       this.shieldTimer = 0;
       this.invulnTimer = 0;
+      this.castTimer = 0;
+      this.dashCooldown = 0;
       this.facing = 0;
+      this.animTime = 0;
+      this.isMoving = false;
     }
 
-    update(dt, keys, bounds) {
+    triggerCast(angle) {
+      this.castTimer = 0.28;
+      if (typeof angle === 'number' && !Number.isNaN(angle)) {
+        this.facing = angle;
+      }
+    }
+
+    update(dt, keys, bounds, particles) {
+      this.animTime += dt;
+
       let dx = 0;
       let dy = 0;
       if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
@@ -25,13 +42,44 @@ window.SpellPainter.Entities = (() => {
       if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
-      if (dx !== 0 || dy !== 0) {
+      this.isMoving = dx !== 0 || dy !== 0;
+
+      if (this.isMoving) {
         const len = Math.hypot(dx, dy);
         dx /= len;
         dy /= len;
-        this.x += dx * this.speed * dt;
-        this.y += dy * this.speed * dt;
+        this.vx += dx * this.accel * dt;
+        this.vy += dy * this.accel * dt;
         this.facing = Math.atan2(dy, dx);
+
+        // Quick Arcane Dash on Space or ShiftLeft
+        if ((keys['Space'] || keys['ShiftLeft']) && this.dashCooldown <= 0 && this.mana >= 10) {
+          this.vx += dx * 380;
+          this.vy += dy * 380;
+          this.mana -= 10;
+          this.dashCooldown = 0.9;
+          if (particles) particles.emit(this.x, this.y, '#9b5de5', 10, 110, 4, 0.35);
+        }
+      }
+
+      // Smooth damping/friction
+      const damp = Math.exp(-this.friction * dt);
+      this.vx *= damp;
+      this.vy *= damp;
+
+      // Clamp max speed (allow brief dash burst)
+      const speed = Math.hypot(this.vx, this.vy);
+      if (speed > this.maxSpeed && this.dashCooldown < 0.75) {
+        this.vx = (this.vx / speed) * this.maxSpeed;
+        this.vy = (this.vy / speed) * this.maxSpeed;
+      }
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+
+      // Subtle movement trail sparkles
+      if (particles && speed > 60 && Math.random() < 0.35) {
+        particles.emit(this.x, this.y + 10, '#9b5de5', 1, 25, 2.5, 0.35);
       }
 
       const pad = this.radius + 10;
@@ -41,38 +89,90 @@ window.SpellPainter.Entities = (() => {
       this.mana = Math.min(this.maxMana, this.mana + this.manaRegen * dt);
       if (this.shieldTimer > 0) this.shieldTimer -= dt;
       if (this.invulnTimer > 0) this.invulnTimer -= dt;
+      if (this.castTimer > 0) this.castTimer -= dt;
+      if (this.dashCooldown > 0) this.dashCooldown -= dt;
     }
 
     draw(ctx) {
       ctx.save();
-      ctx.translate(this.x, this.y);
+      const bob = Math.sin(this.animTime * (this.isMoving ? 10 : 3.2)) * (this.isMoving ? 3 : 1.8);
+      ctx.translate(this.x, this.y + bob);
+
+      // Soft shadow beneath wizard
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(0, 18 - bob, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
 
       // Arcane shield aura
       if (this.shieldTimer > 0) {
         ctx.strokeStyle = 'rgba(155, 93, 229, 0.85)';
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(0, 0, this.radius + 12, 0, Math.PI * 2);
+        ctx.arc(0, 0, this.radius + 13, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = 'rgba(155, 93, 229, 0.16)';
         ctx.fill();
       }
 
-      // Cloak / body
-      ctx.fillStyle = this.invulnTimer > 0 && Math.floor(this.invulnTimer * 15) % 2 === 0
-        ? '#ffffff'
-        : '#3b246b';
+      const flash = this.invulnTimer > 0 && Math.floor(this.invulnTimer * 15) % 2 === 0;
+
+      // Flowing wizard cloak
+      ctx.fillStyle = flash ? '#ffffff' : '#3b246b';
       ctx.beginPath();
-      ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
+      ctx.moveTo(-14, 14);
+      ctx.quadraticCurveTo(0, -18, 14, 14);
+      ctx.quadraticCurveTo(0, 18, -14, 14);
       ctx.fill();
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2;
       ctx.strokeStyle = '#e5b84b';
       ctx.stroke();
 
-      // Wizard hat / core glow
-      ctx.fillStyle = '#e5b84b';
+      // Wizard head / hood glow
+      ctx.fillStyle = flash ? '#ffffff' : '#1e1338';
       ctx.beginPath();
-      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.arc(0, -4, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing eyes
+      const eyeOffsetX = Math.cos(this.facing) * 3;
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(-2.5 + eyeOffsetX, -4, 1.6, 0, Math.PI * 2);
+      ctx.arc(2.5 + eyeOffsetX, -4, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pointed wizard hat
+      ctx.fillStyle = flash ? '#ffffff' : '#4c2c85';
+      ctx.beginPath();
+      ctx.ellipse(0, -11, 14, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-9, -11);
+      ctx.lineTo(0, -29);
+      ctx.lineTo(9, -11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#e5b84b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Hovering Arcane Staff & Orb
+      const staffX = Math.cos(this.facing + 0.6) * 20;
+      const staffY = Math.sin(this.facing + 0.6) * 14;
+      ctx.strokeStyle = '#8c6d23';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(staffX, staffY + 12);
+      ctx.lineTo(staffX, staffY - 14);
+      ctx.stroke();
+
+      const orbRadius = this.castTimer > 0 ? 6.5 : 4.5;
+      ctx.shadowColor = this.castTimer > 0 ? '#facc15' : '#9b5de5';
+      ctx.shadowBlur = this.castTimer > 0 ? 18 : 10;
+      ctx.fillStyle = this.castTimer > 0 ? '#fef08a' : '#c084fc';
+      ctx.beginPath();
+      ctx.arc(staffX, staffY - 16, orbRadius, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
