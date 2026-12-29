@@ -111,7 +111,7 @@
 
   function startWave(w) {
     wave = w;
-    remainingTime = 90;
+    remainingTime = w === 1 ? 90 : Math.max(30, 55 - w * 5);
     enemiesToSpawn = w === 1 ? 4 : 5 + w * 3;
     spawnTimer = w === 1 ? 1.5 : 0.5;
     waveNumberEl.textContent = wave;
@@ -256,6 +256,7 @@
       const mins = Math.floor(remainingTime / 60);
       const secs = Math.floor(remainingTime % 60);
       timeNumberEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      timeNumberEl.style.color = remainingTime <= 10 ? '#e63946' : '';
     }
   }
 
