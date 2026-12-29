@@ -67,6 +67,8 @@
   let score = 0;
   let wave = 1;
   let remainingTime = 90;
+  let requiredSequence = [];
+  let sequenceIndex = 0;
   let enemiesToSpawn = 0;
   let spawnTimer = 0;
   let lastTime = 0;
@@ -119,9 +121,12 @@
     const label = w === 1 ? 'Level 1: Sanctum Training' : `Level ${w}: Shifting Sanctum`;
     particles.addText(canvas.width / 2, canvas.height / 2 - 60, label, '#e5b84b', 24);
 
-    // Level 2+: add moving arcane hazards & shifting stage geometry
+    // Level 2+: add moving arcane hazards, shifting geometry & rune seal challenge
     hazards = [];
+    requiredSequence = [];
+    sequenceIndex = 0;
     if (w >= 2) {
+      requiredSequence = ['bolt', 'lightning', 'shield'];
       hazards = [
         { baseX: 520, baseY: 720, x: 520, y: 720, rangeX: 140, rangeY: 0, speed: 1.8, radius: 14 },
         { baseX: 980, baseY: 590, x: 980, y: 590, rangeX: 0, rangeY: 95, speed: 2.1, radius: 14 },
@@ -183,6 +188,18 @@
       shield: '🛡️ Arcane Shield!'
     };
     particles.addText(player.x, player.y - 36, spellNames[spell] || 'Spell Cast!', '#fef08a', 15);
+
+    // Advance Level 2+ Rune Seal Challenge
+    if (requiredSequence.length > 0 && sequenceIndex < requiredSequence.length) {
+      if (spell === requiredSequence[sequenceIndex]) {
+        sequenceIndex++;
+        if (sequenceIndex >= requiredSequence.length) {
+          particles.addText(player.x, player.y - 58, '🔓 Portal Unsealed!', '#4ade80', 16);
+        } else {
+          particles.addText(player.x, player.y - 58, `Seal ${sequenceIndex}/${requiredSequence.length}`, '#c084fc', 14);
+        }
+      }
+    }
 
     // Activate matching magical platforms
     for (const plat of platforms) {
@@ -280,8 +297,9 @@
     camera.x += (Math.max(0, Math.min(maxCamX, targetCamX)) - camera.x) * Math.min(1, dt * 8);
     camera.y += (Math.max(0, Math.min(maxCamY, targetCamY)) - camera.y) * Math.min(1, dt * 8);
 
-    // Level Portal completion check
-    if (Math.hypot(player.x - portal.x, player.y - portal.y) < player.radius + portal.radius) {
+    // Level Portal completion check (must unseal in Level 2+)
+    const portalOpen = sequenceIndex >= requiredSequence.length;
+    if (portalOpen && Math.hypot(player.x - portal.x, player.y - portal.y) < player.radius + portal.radius) {
       const timeBonus = Math.floor(remainingTime) * 5 + 250;
       score += timeBonus;
       particles.emit(portal.x, portal.y, '#e5b84b', 36, 200, 5, 0.7);
@@ -445,24 +463,31 @@
     }
 
     // Draw Sanctum Portal destination
+    const portalOpen = sequenceIndex >= requiredSequence.length;
     ctx.save();
     ctx.translate(portal.x, portal.y);
-    ctx.shadowColor = '#e5b84b';
+    ctx.shadowColor = portalOpen ? '#e5b84b' : '#e63946';
     ctx.shadowBlur = 22;
-    ctx.strokeStyle = '#e5b84b';
+    ctx.strokeStyle = portalOpen ? '#e5b84b' : '#e63946';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(0, 0, portal.radius, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(155, 93, 229, 0.35)';
+    ctx.fillStyle = portalOpen ? 'rgba(155, 93, 229, 0.35)' : 'rgba(230, 57, 70, 0.18)';
     ctx.fill();
 
     ctx.shadowBlur = 0;
     ctx.font = "bold 12px 'Segoe UI', sans-serif";
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#fef08a';
-    ctx.fillText('PORTAL', 0, -portal.radius - 10);
+    ctx.fillStyle = portalOpen ? '#fef08a' : '#f87171';
+    if (portalOpen) {
+      ctx.fillText('PORTAL', 0, -portal.radius - 10);
+    } else {
+      const glyphMap = { bolt: '—', lightning: '∧', frost: '|', shield: '○' };
+      const seqText = requiredSequence.map((s, i) => (i < sequenceIndex ? '✓' : glyphMap[s])).join('  ');
+      ctx.fillText(`SEALED: ${seqText}`, 0, -portal.radius - 10);
+    }
     ctx.restore();
 
     // Draw platforms (magical rune platforms only appear while active)
