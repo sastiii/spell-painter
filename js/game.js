@@ -55,6 +55,7 @@
   let keys = {};
   let isDrawing = false;
   let strokePoints = [];
+  let fadeStrokes = [];
 
   let score = 0;
   let wave = 1;
@@ -291,6 +292,10 @@
       s.radius += (s.maxRadius / 0.35) * dt;
       if (s.life <= 0) shockwaves.splice(i, 1);
     }
+    for (let i = fadeStrokes.length - 1; i >= 0; i--) {
+      fadeStrokes[i].life -= dt;
+      if (fadeStrokes[i].life <= 0) fadeStrokes.splice(i, 1);
+    }
 
     particles.update(dt);
     updateHUD();
@@ -361,24 +366,52 @@
 
     particles.draw(ctx);
 
-    // Draw active painted rune stroke
-    if (isDrawing && strokePoints.length > 1) {
-      ctx.save();
-      ctx.strokeStyle = '#e5b84b';
-      ctx.shadowColor = '#9b5de5';
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(strokePoints[0].x, strokePoints[0].y);
-      for (let i = 1; i < strokePoints.length; i++) {
-        ctx.lineTo(strokePoints[i].x, strokePoints[i].y);
-      }
-      ctx.stroke();
-      ctx.restore();
+    // Draw fading released strokes
+    for (const fs of fadeStrokes) {
+      drawRuneStroke(fs.points, Math.max(0, fs.life / 0.35));
     }
 
+    // Draw active painted rune stroke + live glyph preview
+    if (isDrawing && strokePoints.length > 1) {
+      drawRuneStroke(strokePoints, 1);
+      const preview = GestureRecognizer.recognize(strokePoints);
+      if (preview) {
+        const lastPt = strokePoints[strokePoints.length - 1];
+        ctx.save();
+        ctx.font = "bold 13px 'Segoe UI', sans-serif";
+        ctx.fillStyle = '#fef08a';
+        ctx.shadowColor = '#9b5de5';
+        ctx.shadowBlur = 8;
+        ctx.fillText(preview.spell.toUpperCase(), lastPt.x + 14, lastPt.y - 10);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawRuneStroke(points, alpha) {
+    if (points.length < 2) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Outer arcane aura
+    ctx.strokeStyle = '#9b5de5';
+    ctx.shadowColor = '#9b5de5';
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+    ctx.stroke();
+
+    // Inner golden core
+    ctx.strokeStyle = '#fef08a';
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -422,6 +455,9 @@
     const last = strokePoints[strokePoints.length - 1];
     if (Math.hypot(pt.x - last.x, pt.y - last.y) > 5) {
       strokePoints.push(pt);
+      if (Math.random() < 0.45) {
+        particles.emit(pt.x, pt.y, '#e5b84b', 1, 35, 2.5, 0.28);
+      }
     }
   }
 
@@ -430,6 +466,9 @@
     isDrawing = false;
     const result = GestureRecognizer.recognize(strokePoints);
     if (result) castSpell(result);
+    if (strokePoints.length > 1) {
+      fadeStrokes.push({ points: strokePoints.slice(), life: 0.35 });
+    }
     strokePoints = [];
   }
 
