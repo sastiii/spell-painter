@@ -8,9 +8,12 @@ window.SpellPainter.Entities = (() => {
       this.vx = 0;
       this.vy = 0;
       this.radius = 18;
-      this.maxSpeed = 240;
-      this.accel = 1600;
+      this.maxSpeed = 270;
+      this.accel = 1900;
       this.friction = 10;
+      this.gravity = 1350;
+      this.jumpForce = 560;
+      this.onGround = false;
       this.hp = 100;
       this.maxHp = 100;
       this.mana = 100;
@@ -32,59 +35,71 @@ window.SpellPainter.Entities = (() => {
       }
     }
 
-    update(dt, keys, bounds, particles) {
+    update(dt, keys, world, platforms, particles) {
       this.animTime += dt;
 
       let dx = 0;
-      let dy = 0;
-      if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
-      if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
       if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
       if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
 
-      this.isMoving = dx !== 0 || dy !== 0;
+      this.isMoving = dx !== 0;
 
       if (this.isMoving) {
-        const len = Math.hypot(dx, dy);
-        dx /= len;
-        dy /= len;
         this.vx += dx * this.accel * dt;
-        this.vy += dy * this.accel * dt;
-        this.facing = Math.atan2(dy, dx);
+        this.facing = dx > 0 ? 0 : Math.PI;
+      }
 
-        // Quick Arcane Dash on Space or ShiftLeft
-        if ((keys['Space'] || keys['ShiftLeft']) && this.dashCooldown <= 0 && this.mana >= 10) {
-          this.vx += dx * 380;
-          this.vy += dy * 380;
-          this.mana -= 10;
-          this.dashCooldown = 0.9;
-          if (particles) particles.emit(this.x, this.y, '#9b5de5', 10, 110, 4, 0.35);
+      // Jump on W, ArrowUp, or Space
+      if ((keys['KeyW'] || keys['ArrowUp'] || keys['Space']) && this.onGround) {
+        this.vy = -this.jumpForce;
+        this.onGround = false;
+        if (particles) particles.emit(this.x, this.y + this.radius, '#e5b84b', 8, 90, 3, 0.3);
+      }
+
+      // Horizontal friction & speed clamp
+      const damp = Math.exp(-this.friction * dt);
+      this.vx *= damp;
+      if (Math.abs(this.vx) > this.maxSpeed) {
+        this.vx = Math.sign(this.vx) * this.maxSpeed;
+      }
+
+      // Gravity
+      this.vy += this.gravity * dt;
+      if (this.vy > 900) this.vy = 900;
+
+      // Move X & clamp to world
+      this.x += this.vx * dt;
+      const pad = this.radius + 10;
+      this.x = Math.max(pad, Math.min(world.width - pad, this.x));
+
+      // Move Y & resolve platform collisions
+      const prevBottom = this.y + this.radius;
+      this.y += this.vy * dt;
+      this.onGround = false;
+
+      if (platforms) {
+        for (const p of platforms) {
+          const withinX = this.x + this.radius * 0.6 > p.x && this.x - this.radius * 0.6 < p.x + p.w;
+          if (withinX && this.vy >= 0 && prevBottom <= p.y + 10 && this.y + this.radius >= p.y) {
+            this.y = p.y - this.radius;
+            this.vy = 0;
+            this.onGround = true;
+            break;
+          }
         }
       }
 
-      // Smooth damping/friction
-      const damp = Math.exp(-this.friction * dt);
-      this.vx *= damp;
-      this.vy *= damp;
-
-      // Clamp max speed (allow brief dash burst)
-      const speed = Math.hypot(this.vx, this.vy);
-      if (speed > this.maxSpeed && this.dashCooldown < 0.75) {
-        this.vx = (this.vx / speed) * this.maxSpeed;
-        this.vy = (this.vy / speed) * this.maxSpeed;
+      // World floor fallback
+      if (this.y + this.radius >= world.height - 20) {
+        this.y = world.height - 20 - this.radius;
+        this.vy = 0;
+        this.onGround = true;
       }
-
-      this.x += this.vx * dt;
-      this.y += this.vy * dt;
 
       // Subtle movement trail sparkles
-      if (particles && speed > 60 && Math.random() < 0.35) {
+      if (particles && Math.abs(this.vx) > 60 && Math.random() < 0.35) {
         particles.emit(this.x, this.y + 10, '#9b5de5', 1, 25, 2.5, 0.35);
       }
-
-      const pad = this.radius + 10;
-      this.x = Math.max(pad, Math.min(bounds.width - pad, this.x));
-      this.y = Math.max(pad + 60, Math.min(bounds.height - pad, this.y));
 
       this.mana = Math.min(this.maxMana, this.mana + this.manaRegen * dt);
       if (this.shieldTimer > 0) this.shieldTimer -= dt;

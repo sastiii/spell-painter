@@ -41,6 +41,17 @@
   let particles = new ParticleSystem();
   let environment = new Environment(window.innerWidth, window.innerHeight);
 
+  const world = { width: 2200, height: 1000 };
+  const camera = { x: 0, y: 0 };
+  const platforms = [
+    { x: 0, y: 940, w: 2200, h: 60 },
+    { x: 260, y: 780, w: 260, h: 22 },
+    { x: 680, y: 650, w: 280, h: 22 },
+    { x: 1120, y: 740, w: 300, h: 22 },
+    { x: 1560, y: 610, w: 260, h: 22 },
+    { x: 900, y: 500, w: 240, h: 22 }
+  ];
+
   let keys = {};
   let isDrawing = false;
   let strokePoints = [];
@@ -68,7 +79,9 @@
 
   function startGame() {
     Audio.init();
-    player = new Player(canvas.width / 2, canvas.height / 2);
+    player = new Player(world.width / 2, world.height - 100);
+    camera.x = Math.max(0, Math.min(world.width - canvas.width, player.x - canvas.width / 2));
+    camera.y = Math.max(0, Math.min(world.height - canvas.height, player.y - canvas.height / 2));
     enemies = [];
     projectiles = [];
     lightningBolts = [];
@@ -200,7 +213,15 @@
     environment.update(dt);
     if (state !== 'playing') return;
 
-    player.update(dt, keys, canvas, particles);
+    player.update(dt, keys, world, platforms, particles);
+
+    // Smooth camera follow clamped to world boundaries
+    const targetCamX = player.x - canvas.width / 2;
+    const targetCamY = player.y - canvas.height / 2;
+    const maxCamX = Math.max(0, world.width - canvas.width);
+    const maxCamY = Math.max(0, world.height - canvas.height);
+    camera.x += (Math.max(0, Math.min(maxCamX, targetCamX)) - camera.x) * Math.min(1, dt * 8);
+    camera.y += (Math.max(0, Math.min(maxCamY, targetCamY)) - camera.y) * Math.min(1, dt * 8);
 
     // Wave spawning
     if (enemiesToSpawn > 0) {
@@ -293,6 +314,20 @@
     drawBackground();
     if (state === 'menu') return;
 
+    ctx.save();
+    ctx.translate(-camera.x, -camera.y);
+
+    // Draw platforms
+    for (const plat of platforms) {
+      ctx.fillStyle = '#22183a';
+      ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+      ctx.fillStyle = '#4c2c85';
+      ctx.fillRect(plat.x, plat.y, plat.w, 6);
+      ctx.strokeStyle = 'rgba(229, 184, 75, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    }
+
     for (const s of shockwaves) {
       ctx.save();
       ctx.globalAlpha = Math.max(0, s.life / 0.35);
@@ -343,6 +378,8 @@
       ctx.stroke();
       ctx.restore();
     }
+
+    ctx.restore();
   }
 
   function loop(timestamp) {
@@ -367,7 +404,10 @@
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: clientX - rect.left, y: clientY - rect.top };
+    return {
+      x: clientX - rect.left + camera.x,
+      y: clientY - rect.top + camera.y
+    };
   }
 
   function onPointerDown(e) {
