@@ -91,13 +91,6 @@ window.SpellPainter.Entities = (() => {
         }
       }
 
-      // World floor fallback
-      if (this.y + this.radius >= world.height - 20) {
-        this.y = world.height - 20 - this.radius;
-        this.vy = 0;
-        this.onGround = true;
-      }
-
       // Subtle movement trail sparkles
       if (particles && Math.abs(this.vx) > 60 && Math.random() < 0.35) {
         particles.emit(this.x, this.y + 10, '#9b5de5', 1, 25, 2.5, 0.35);

@@ -53,7 +53,7 @@
   const camera = { x: 0, y: 0 };
   const portal = { x: 1020, y: 435, radius: 32 };
   const platforms = [
-    { x: 0, y: 940, w: 2200, h: 60, rune: null, activeTimer: Infinity },
+    { x: 650, y: 940, w: 900, h: 60, rune: null, activeTimer: Infinity },
     { x: 260, y: 780, w: 260, h: 22, rune: 'bolt', glyph: '—', color: '#ff6b35', activeTimer: 0 },
     { x: 680, y: 650, w: 280, h: 22, rune: 'lightning', glyph: '∧', color: '#facc15', activeTimer: 0 },
     { x: 1120, y: 740, w: 300, h: 22, rune: 'frost', glyph: '|', color: '#60a5fa', activeTimer: 0 },
@@ -299,11 +299,16 @@
 
     remainingTime = Math.max(0, remainingTime - dt);
     if (remainingTime <= 0) {
-      triggerGameOver();
+      triggerGameOver('Time Expired!');
       return;
     }
 
     player.update(dt, keys, world, platforms, particles);
+
+    if (player.y > world.height + 60) {
+      triggerGameOver('Fell into the Void!');
+      return;
+    }
 
     // Dynamic environmental wind gust in Level 2+ when airborne
     if (wave >= 2 && !player.onGround) {
@@ -451,11 +456,16 @@
     updateHUD();
   }
 
-  function triggerGameOver() {
+  function triggerGameOver(reason = 'Your arcane light has faded.') {
     state = 'gameover';
+    Audio.stopMusic();
     Audio.playGameOver();
+    const best = Math.max(score, Number(localStorage.getItem('spellPainterBestScore') || 0));
+    localStorage.setItem('spellPainterBestScore', String(best));
     finalWaveEl.textContent = wave;
-    finalScoreEl.textContent = score;
+    finalScoreEl.textContent = `${score} (Best: ${best})`;
+    const sub = gameoverScreen.querySelector('.subtitle');
+    if (sub) sub.textContent = reason;
     hud.classList.add('hidden');
     spellbook.classList.add('hidden');
     gameoverScreen.classList.remove('hidden');
