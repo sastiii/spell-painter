@@ -1,5 +1,5 @@
 (() => {
-  const { Audio, ParticleSystem, GestureRecognizer, Entities } = window.SpellPainter;
+  const { Audio, ParticleSystem, Environment, GestureRecognizer, Entities } = window.SpellPainter;
   const { Player, Enemy, Projectile } = Entities;
 
   const canvas = document.getElementById('game-canvas');
@@ -35,6 +35,7 @@
   let lightningBolts = [];
   let shockwaves = [];
   let particles = new ParticleSystem();
+  let environment = new Environment(window.innerWidth, window.innerHeight);
 
   let keys = {};
   let isDrawing = false;
@@ -56,6 +57,7 @@
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
+    if (environment) environment.resize(canvas.width, canvas.height);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -190,6 +192,7 @@
   }
 
   function update(dt) {
+    environment.update(dt);
     if (state !== 'playing') return;
 
     player.update(dt, keys, canvas);
@@ -278,32 +281,7 @@
   }
 
   function drawBackground() {
-    ctx.fillStyle = '#0b0914';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Subtle arcane floor grid
-    ctx.strokeStyle = 'rgba(155, 93, 229, 0.06)';
-    ctx.lineWidth = 1;
-    const step = 60;
-    for (let x = 0; x < canvas.width; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, canvas.height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < canvas.height; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(canvas.width, y);
-      ctx.stroke();
-    }
-
-    // Center Sanctum circle
-    ctx.strokeStyle = 'rgba(229, 184, 75, 0.12)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(canvas.width / 2, canvas.height / 2, 140, 0, Math.PI * 2);
-    ctx.stroke();
+    environment.draw(ctx);
   }
 
   function draw() {
