@@ -11,6 +11,7 @@
   const startScreen = document.getElementById('start-screen');
   const instructionsScreen = document.getElementById('instructions-screen');
   const pauseScreen = document.getElementById('pause-screen');
+  const victoryScreen = document.getElementById('victory-screen');
   const gameoverScreen = document.getElementById('gameover-screen');
 
   const hpBar = document.getElementById('hp-bar');
@@ -22,6 +23,9 @@
   const scoreNumberEl = document.getElementById('score-number');
   const finalWaveEl = document.getElementById('final-wave');
   const finalScoreEl = document.getElementById('final-score');
+  const victoryScoreEl = document.getElementById('victory-score');
+  const victoryBonusEl = document.getElementById('victory-bonus');
+  const btnNextLevel = document.getElementById('btn-next-level');
 
   const btnStart = document.getElementById('btn-start');
   const btnInstructions = document.getElementById('btn-instructions');
@@ -257,12 +261,17 @@
     camera.x += (Math.max(0, Math.min(maxCamX, targetCamX)) - camera.x) * Math.min(1, dt * 8);
     camera.y += (Math.max(0, Math.min(maxCamY, targetCamY)) - camera.y) * Math.min(1, dt * 8);
 
-    // Level 1 Portal completion check
+    // Level Portal completion check
     if (Math.hypot(player.x - portal.x, player.y - portal.y) < player.radius + portal.radius) {
-      score += 250;
-      particles.emit(portal.x, portal.y, '#e5b84b', 28, 180, 5, 0.6);
-      particles.addText(portal.x, portal.y - 40, 'LEVEL COMPLETE! +250', '#fef08a', 20);
-      startWave(wave + 1);
+      const timeBonus = Math.floor(remainingTime) * 5 + 250;
+      score += timeBonus;
+      particles.emit(portal.x, portal.y, '#e5b84b', 36, 200, 5, 0.7);
+      Audio.playWave();
+      state = 'victory';
+      if (victoryScoreEl) victoryScoreEl.textContent = score;
+      if (victoryBonusEl) victoryBonusEl.textContent = `+${timeBonus}`;
+      if (btnNextLevel) btnNextLevel.textContent = `Unlock Level ${wave + 1} ▶`;
+      victoryScreen.classList.remove('hidden');
       return;
     }
 
@@ -633,6 +642,15 @@
   }
 
   btnStart.addEventListener('click', startGame);
+  if (btnNextLevel) {
+    btnNextLevel.addEventListener('click', () => {
+      victoryScreen.classList.add('hidden');
+      state = 'playing';
+      player.x = world.width / 2;
+      player.y = world.height - 100;
+      startWave(wave + 1);
+    });
+  }
   btnInstructions.addEventListener('click', () => {
     startScreen.classList.add('hidden');
     instructionsScreen.classList.remove('hidden');
