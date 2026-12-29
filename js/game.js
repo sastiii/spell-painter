@@ -18,6 +18,7 @@
   const manaBar = document.getElementById('mana-bar');
   const manaText = document.getElementById('mana-text');
   const waveNumberEl = document.getElementById('wave-number');
+  const timeNumberEl = document.getElementById('time-number');
   const scoreNumberEl = document.getElementById('score-number');
   const finalWaveEl = document.getElementById('final-wave');
   const finalScoreEl = document.getElementById('final-score');
@@ -59,6 +60,7 @@
 
   let score = 0;
   let wave = 1;
+  let remainingTime = 90;
   let enemiesToSpawn = 0;
   let spawnTimer = 0;
   let lastTime = 0;
@@ -103,11 +105,12 @@
 
   function startWave(w) {
     wave = w;
+    remainingTime = 90;
     enemiesToSpawn = 5 + w * 3;
     spawnTimer = 0.5;
     waveNumberEl.textContent = wave;
     Audio.playWave();
-    particles.addText(canvas.width / 2, canvas.height / 2 - 60, `Wave ${wave}`, '#e5b84b', 26);
+    particles.addText(canvas.width / 2, canvas.height / 2 - 60, `Level ${wave}`, '#e5b84b', 26);
   }
 
   function spawnEnemy() {
@@ -217,11 +220,22 @@
     manaBar.style.width = `${Math.max(0, (player.mana / player.maxMana) * 100)}%`;
     manaText.textContent = `${Math.floor(player.mana)}/${player.maxMana}`;
     scoreNumberEl.textContent = score;
+    if (timeNumberEl) {
+      const mins = Math.floor(remainingTime / 60);
+      const secs = Math.floor(remainingTime % 60);
+      timeNumberEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
   }
 
   function update(dt) {
     environment.update(dt);
     if (state !== 'playing') return;
+
+    remainingTime = Math.max(0, remainingTime - dt);
+    if (remainingTime <= 0) {
+      triggerGameOver();
+      return;
+    }
 
     player.update(dt, keys, world, platforms, particles);
 
