@@ -3,6 +3,9 @@ window.SpellPainter = window.SpellPainter || {};
 window.SpellPainter.Audio = (() => {
   let ctx = null;
   let muted = false;
+  let musicTimer = null;
+  const BGM_NOTES = [220, 261.63, 329.63, 392, 440, 392, 329.63, 293.66];
+  let bgmIndex = 0;
 
   function ensureContext() {
     if (!ctx) {
@@ -43,6 +46,38 @@ window.SpellPainter.Audio = (() => {
     toggleMute: () => {
       muted = !muted;
       return muted;
+    },
+    startMusic() {
+      if (musicTimer) return;
+      ensureContext();
+      musicTimer = setInterval(() => {
+        if (muted) return;
+        const freq = BGM_NOTES[bgmIndex % BGM_NOTES.length];
+        bgmIndex++;
+        playTone(freq, freq * 0.99, 0.55, 'sine', 0.035);
+      }, 650);
+    },
+    stopMusic() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    },
+    playDrawTick() {
+      playTone(680 + Math.random() * 240, 920, 0.06, 'sine', 0.04);
+    },
+    playJump() {
+      playTone(220, 480, 0.14, 'sine', 0.11);
+    },
+    playPlatformActivate() {
+      playTone(440, 660, 0.22, 'triangle', 0.1);
+      setTimeout(() => playTone(660, 880, 0.25, 'sine', 0.09), 70);
+    },
+    playVictory() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        setTimeout(() => playTone(n, n, 0.28, 'triangle', 0.13), i * 110);
+      });
     },
     playCast(spell) {
       if (spell === 'bolt') {

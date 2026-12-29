@@ -53,6 +53,7 @@ window.SpellPainter.Entities = (() => {
       if ((keys['KeyW'] || keys['ArrowUp'] || keys['Space']) && this.onGround) {
         this.vy = -this.jumpForce;
         this.onGround = false;
+        if (window.SpellPainter.Audio) window.SpellPainter.Audio.playJump();
         if (particles) particles.emit(this.x, this.y + this.radius, '#e5b84b', 8, 90, 3, 0.3);
       }
 

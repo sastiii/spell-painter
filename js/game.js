@@ -91,6 +91,7 @@
 
   function startGame() {
     Audio.init();
+    Audio.startMusic();
     player = new Player(world.width / 2, world.height - 100);
     camera.x = Math.max(0, Math.min(world.width - canvas.width, player.x - canvas.width / 2));
     camera.y = Math.max(0, Math.min(world.height - canvas.height, player.y - canvas.height / 2));
@@ -207,13 +208,16 @@
     }
 
     // Activate matching magical platforms
+    let activatedAny = false;
     for (const plat of platforms) {
       if (plat.rune === spell) {
         plat.activeTimer = 8.0;
+        activatedAny = true;
         particles.emit(plat.x + plat.w / 2, plat.y, plat.color, 16, 120, 4, 0.45);
         particles.addText(plat.x + plat.w / 2, plat.y - 16, `${spell.toUpperCase()} PLATFORM!`, plat.color, 14);
       }
     }
+    if (activatedAny) Audio.playPlatformActivate();
 
     if (spell === 'bolt') {
       projectiles.push(new Projectile(player.x, player.y, angle, 500, 38, '#ff6b35'));
@@ -317,7 +321,7 @@
       const timeBonus = Math.floor(remainingTime) * 5 + 250;
       score += timeBonus;
       particles.emit(portal.x, portal.y, '#e5b84b', 36, 200, 5, 0.7);
-      Audio.playWave();
+      Audio.playVictory();
       state = 'victory';
       if (victoryScoreEl) victoryScoreEl.textContent = score;
       if (victoryBonusEl) victoryBonusEl.textContent = `+${timeBonus}`;
@@ -703,6 +707,7 @@
     const last = strokePoints[strokePoints.length - 1];
     if (Math.hypot(pt.x - last.x, pt.y - last.y) > 5) {
       strokePoints.push(pt);
+      if (Math.random() < 0.35) Audio.playDrawTick();
       if (Math.random() < 0.45) {
         particles.emit(pt.x, pt.y, '#e5b84b', 1, 35, 2.5, 0.28);
       }
