@@ -132,11 +132,14 @@
         { baseX: 980, baseY: 590, x: 980, y: 590, rangeX: 0, rangeY: 95, speed: 2.1, radius: 14 },
         { baseX: 1400, baseY: 660, x: 1400, y: 660, rangeX: 160, rangeY: 0, speed: 2.0, radius: 15 }
       ];
-      for (const plat of platforms) {
+      for (let i = 0; i < platforms.length; i++) {
+        const plat = platforms[i];
         if (plat.rune) {
           plat.baseX = plat.baseX ?? plat.x;
-          plat.shiftRange = 65;
-          plat.shiftSpeed = 1.2;
+          plat.baseY = plat.baseY ?? plat.y;
+          plat.shiftRange = i % 2 === 0 ? 75 : 45;
+          plat.shiftYRange = i % 2 === 1 ? 35 : 0;
+          plat.shiftSpeed = 1.2 + i * 0.15;
         }
       }
     }
@@ -289,6 +292,12 @@
 
     player.update(dt, keys, world, platforms, particles);
 
+    // Dynamic environmental wind gust in Level 2+ when airborne
+    if (wave >= 2 && !player.onGround) {
+      const wind = Math.sin(environment.time * 0.7) * 90;
+      player.vx += wind * dt;
+    }
+
     // Smooth camera follow clamped to world boundaries
     const targetCamX = player.x - canvas.width / 2;
     const targetCamY = player.y - canvas.height / 2;
@@ -386,8 +395,9 @@
     }
 
     for (const plat of platforms) {
-      if (plat.rune && plat.shiftRange) {
-        plat.x = plat.baseX + Math.sin(environment.time * plat.shiftSpeed) * plat.shiftRange;
+      if (plat.rune && (plat.shiftRange || plat.shiftYRange)) {
+        plat.x = plat.baseX + Math.sin(environment.time * plat.shiftSpeed) * (plat.shiftRange || 0);
+        plat.y = plat.baseY + Math.cos(environment.time * plat.shiftSpeed) * (plat.shiftYRange || 0);
       }
       if (plat.rune && plat.activeTimer > 0) {
         const prev = plat.activeTimer;
