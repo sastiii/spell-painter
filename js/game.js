@@ -69,6 +69,7 @@
   let remainingTime = 90;
   let requiredSequence = [];
   let sequenceIndex = 0;
+  let transitionAlpha = 0;
   let enemiesToSpawn = 0;
   let spawnTimer = 0;
   let lastTime = 0;
@@ -113,6 +114,7 @@
 
   function startWave(w) {
     wave = w;
+    transitionAlpha = 0.65;
     remainingTime = w === 1 ? 90 : Math.max(30, 55 - w * 5);
     enemiesToSpawn = w === 1 ? 4 : 5 + w * 3;
     spawnTimer = w === 1 ? 1.5 : 0.5;
@@ -282,6 +284,9 @@
 
   function update(dt) {
     environment.update(dt);
+    if (transitionAlpha > 0) {
+      transitionAlpha = Math.max(0, transitionAlpha - dt * 1.1);
+    }
     if (state !== 'playing') return;
 
     remainingTime = Math.max(0, remainingTime - dt);
@@ -615,6 +620,14 @@
     }
 
     ctx.restore();
+
+    // Screen-wide arcane level transition flash
+    if (transitionAlpha > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(155, 93, 229, ${transitionAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
   }
 
   function drawRuneStroke(points, alpha) {
@@ -640,6 +653,14 @@
     ctx.lineWidth = 2.5;
     ctx.stroke();
     ctx.restore();
+
+    // Screen-wide arcane level transition flash
+    if (transitionAlpha > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(155, 93, 229, ${transitionAlpha})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
   }
 
   function loop(timestamp) {
