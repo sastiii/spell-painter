@@ -9,6 +9,7 @@
   const hud = document.getElementById('hud');
   const spellbook = document.getElementById('spellbook');
   const startScreen = document.getElementById('start-screen');
+  const instructionsScreen = document.getElementById('instructions-screen');
   const pauseScreen = document.getElementById('pause-screen');
   const gameoverScreen = document.getElementById('gameover-screen');
 
@@ -22,6 +23,9 @@
   const finalScoreEl = document.getElementById('final-score');
 
   const btnStart = document.getElementById('btn-start');
+  const btnInstructions = document.getElementById('btn-instructions');
+  const btnCloseInstructions = document.getElementById('btn-close-instructions');
+  const btnStartSound = document.getElementById('btn-start-sound');
   const btnResume = document.getElementById('btn-resume');
   const btnRestartPause = document.getElementById('btn-restart-pause');
   const btnRestart = document.getElementById('btn-restart');
@@ -406,13 +410,33 @@
     }
   }
 
+  function syncSoundButtons() {
+    const muted = Audio.isMuted();
+    btnMute.textContent = muted ? '🔇' : '🔊';
+    if (btnStartSound) {
+      btnStartSound.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
+    }
+  }
+
   btnStart.addEventListener('click', startGame);
+  btnInstructions.addEventListener('click', () => {
+    startScreen.classList.add('hidden');
+    instructionsScreen.classList.remove('hidden');
+  });
+  btnCloseInstructions.addEventListener('click', () => {
+    instructionsScreen.classList.add('hidden');
+    startScreen.classList.remove('hidden');
+  });
+  btnStartSound.addEventListener('click', () => {
+    Audio.toggleMute();
+    syncSoundButtons();
+  });
   btnRestart.addEventListener('click', startGame);
   btnRestartPause.addEventListener('click', startGame);
   btnResume.addEventListener('click', togglePause);
   btnPause.addEventListener('click', togglePause);
   btnMute.addEventListener('click', () => {
-    const muted = Audio.toggleMute();
-    btnMute.textContent = muted ? '🔇' : '🔊';
+    Audio.toggleMute();
+    syncSoundButtons();
   });
 })();

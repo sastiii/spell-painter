@@ -80,15 +80,32 @@
 
     <!-- Start Screen Modal -->
     <div id="start-screen" class="modal-overlay">
-      <div class="modal-card">
-        <div class="crest">✦</div>
-        <h1>Spell Painter</h1>
+      <div class="modal-card start-card">
+        <div class="crest animated-crest">✦</div>
+        <h1 class="animated-title">Spell Painter</h1>
         <p class="subtitle">Draw arcane runes in the air to cast spells and defend the Sanctum.</p>
-        <div class="controls-hint">
-          <div><span>Click &amp; Drag</span> to paint a rune</div>
-          <div><span>WASD / Arrows</span> to move your Mage</div>
+        <div class="start-actions">
+          <button id="btn-start" class="primary-btn pulse-btn">▶ Play</button>
+          <div class="start-secondary-row">
+            <button id="btn-instructions" class="secondary-btn">📜 Instructions</button>
+            <button id="btn-start-sound" class="secondary-btn">🔊 Sound: On</button>
+          </div>
         </div>
-        <button id="btn-start" class="primary-btn">Enter the Sanctum</button>
+      </div>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="instructions-screen" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h2>Arcane Tome</h2>
+        <p class="subtitle">Master the gestures to defend the Sanctum.</p>
+        <div class="controls-hint">
+          <div><span>Click &amp; Drag</span> (or Touch) to paint a rune</div>
+          <div><span>WASD / Arrow Keys</span> to move your Mage</div>
+          <div><span>— Slash</span> Firebolt &nbsp;|&nbsp; <span>∧ Triangle</span> Lightning</div>
+          <div><span>| Vertical</span> Frost Nova &nbsp;|&nbsp; <span>○ Circle</span> Arcane Shield</div>
+        </div>
+        <button id="btn-close-instructions" class="primary-btn">Back to Title</button>
       </div>
     </div>
 

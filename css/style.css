@@ -335,6 +335,79 @@ html, body {
   background: rgba(255, 255, 255, 0.05);
 }
 
+/* Animated Start Screen */
+.start-card {
+  animation: cardFloatIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animated-crest {
+  display: inline-block;
+  animation: crestFloat 3s ease-in-out infinite;
+}
+
+.animated-title {
+  background: linear-gradient(90deg, #e5b84b, #fff3c4, #c084fc, #e5b84b);
+  background-size: 250% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleShimmer 4.5s linear infinite;
+}
+
+.start-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.start-secondary-row {
+  display: flex;
+  gap: 10px;
+}
+
+.start-secondary-row .secondary-btn {
+  margin-top: 0;
+  flex: 1;
+  font-size: 13px;
+  padding: 10px 12px;
+}
+
+.pulse-btn {
+  animation: playPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cardFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes crestFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+    text-shadow: 0 0 18px rgba(229, 184, 75, 0.7);
+  }
+  50% {
+    transform: translateY(-6px) rotate(12deg);
+    text-shadow: 0 0 28px rgba(155, 93, 229, 0.95);
+  }
+}
+
+@keyframes titleShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 250% center; }
+}
+
+@keyframes playPulse {
+  0%, 100% { box-shadow: 0 4px 16px rgba(229, 184, 75, 0.35); }
+  50% { box-shadow: 0 6px 28px rgba(229, 184, 75, 0.7); }
+}
+
 @media (max-width: 640px) {
   #spellbook {
     gap: 6px;
