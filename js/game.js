@@ -106,11 +106,12 @@
   function startWave(w) {
     wave = w;
     remainingTime = 90;
-    enemiesToSpawn = 5 + w * 3;
-    spawnTimer = 0.5;
+    enemiesToSpawn = w === 1 ? 4 : 5 + w * 3;
+    spawnTimer = w === 1 ? 1.5 : 0.5;
     waveNumberEl.textContent = wave;
     Audio.playWave();
-    particles.addText(canvas.width / 2, canvas.height / 2 - 60, `Level ${wave}`, '#e5b84b', 26);
+    const label = w === 1 ? 'Level 1: Sanctum Training' : `Level ${wave}`;
+    particles.addText(canvas.width / 2, canvas.height / 2 - 60, label, '#e5b84b', 24);
   }
 
   function spawnEnemy() {
@@ -362,6 +363,19 @@
 
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
+
+    // Level 1 beginner-friendly tutorial hints
+    if (wave === 1) {
+      ctx.save();
+      ctx.font = "600 15px 'Segoe UI', sans-serif";
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(244, 239, 230, 0.72)';
+      ctx.fillText('Click & Drag to paint runes:  — Firebolt   ∧ Lightning   | Frost   ○ Shield', world.width / 2, 430);
+      ctx.font = "13px 'Segoe UI', sans-serif";
+      ctx.fillStyle = 'rgba(229, 184, 75, 0.75)';
+      ctx.fillText('Use A / D to move  •  W / Space to jump onto summoned platforms', world.width / 2, 456);
+      ctx.restore();
+    }
 
     // Draw platforms (magical rune platforms only appear while active)
     for (const plat of platforms) {
