@@ -33,6 +33,8 @@
   const btnStartSound = document.getElementById('btn-start-sound');
   const btnResume = document.getElementById('btn-resume');
   const btnRestartPause = document.getElementById('btn-restart-pause');
+  const btnPauseSound = document.getElementById('btn-pause-sound');
+  const btnMainMenu = document.getElementById('btn-main-menu');
   const btnRestart = document.getElementById('btn-restart');
   const btnPause = document.getElementById('btn-pause');
   const btnMute = document.getElementById('btn-mute');
@@ -752,10 +754,10 @@
 
   function syncSoundButtons() {
     const muted = Audio.isMuted();
+    const label = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
     btnMute.textContent = muted ? '🔇' : '🔊';
-    if (btnStartSound) {
-      btnStartSound.textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
-    }
+    if (btnStartSound) btnStartSound.textContent = label;
+    if (btnPauseSound) btnPauseSound.textContent = label;
   }
 
   btnStart.addEventListener('click', startGame);
@@ -782,6 +784,22 @@
   });
   btnRestart.addEventListener('click', startGame);
   btnRestartPause.addEventListener('click', startGame);
+  if (btnPauseSound) {
+    btnPauseSound.addEventListener('click', () => {
+      Audio.toggleMute();
+      syncSoundButtons();
+    });
+  }
+  if (btnMainMenu) {
+    btnMainMenu.addEventListener('click', () => {
+      state = 'menu';
+      Audio.stopMusic();
+      pauseScreen.classList.add('hidden');
+      hud.classList.add('hidden');
+      spellbook.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+    });
+  }
   btnResume.addEventListener('click', togglePause);
   btnPause.addEventListener('click', togglePause);
   btnMute.addEventListener('click', () => {
