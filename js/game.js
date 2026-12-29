@@ -337,30 +337,30 @@
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
 
-    // Draw platforms
+    // Draw platforms (magical rune platforms only appear while active)
     for (const plat of platforms) {
-      const isActive = !plat.rune || plat.activeTimer > 0;
+      if (plat.rune && plat.activeTimer <= 0) continue;
+
       ctx.save();
-      ctx.globalAlpha = isActive ? 1 : 0.45;
+      const fadeAlpha = plat.rune && plat.activeTimer < 1.5 ? Math.max(0.15, plat.activeTimer / 1.5) : 1;
+      ctx.globalAlpha = fadeAlpha;
       ctx.fillStyle = '#22183a';
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
 
       if (plat.rune) {
-        ctx.fillStyle = isActive ? plat.color : '#4c2c85';
-        if (isActive) {
-          ctx.shadowColor = plat.color;
-          ctx.shadowBlur = 14;
-        }
+        ctx.fillStyle = plat.color;
+        ctx.shadowColor = plat.color;
+        ctx.shadowBlur = 14;
         ctx.fillRect(plat.x, plat.y, plat.w, 6);
-        ctx.strokeStyle = isActive ? plat.color : 'rgba(229, 184, 75, 0.35)';
-        ctx.lineWidth = isActive ? 2 : 1.5;
+        ctx.strokeStyle = plat.color;
+        ctx.lineWidth = 2;
         ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
 
         // Draw rune glyph in center of platform
         ctx.shadowBlur = 0;
         ctx.font = "bold 14px 'Segoe UI', sans-serif";
         ctx.textAlign = 'center';
-        ctx.fillStyle = isActive ? '#ffffff' : 'rgba(244, 239, 230, 0.6)';
+        ctx.fillStyle = '#ffffff';
         ctx.fillText(plat.glyph, plat.x + plat.w / 2, plat.y + 17);
       } else {
         ctx.fillStyle = '#4c2c85';

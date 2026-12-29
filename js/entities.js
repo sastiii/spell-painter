@@ -79,6 +79,7 @@ window.SpellPainter.Entities = (() => {
 
       if (platforms) {
         for (const p of platforms) {
+          if (p.rune && p.activeTimer <= 0) continue;
           const withinX = this.x + this.radius * 0.6 > p.x && this.x - this.radius * 0.6 < p.x + p.w;
           if (withinX && this.vy >= 0 && prevBottom <= p.y + 10 && this.y + this.radius >= p.y) {
             this.y = p.y - this.radius;
