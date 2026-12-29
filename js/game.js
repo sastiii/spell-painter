@@ -154,6 +154,14 @@
     Audio.playCast(spell);
     highlightSpell(spell);
 
+    const spellNames = {
+      bolt: '✨ Firebolt Cast!',
+      lightning: '⚡ Lightning Cast!',
+      frost: '❄️ Frost Nova Cast!',
+      shield: '🛡️ Arcane Shield!'
+    };
+    particles.addText(player.x, player.y - 36, spellNames[spell] || 'Spell Cast!', '#fef08a', 15);
+
     // Activate matching magical platforms
     for (const plat of platforms) {
       if (plat.rune === spell) {
@@ -586,7 +594,12 @@
     if (!isDrawing || state !== 'playing') return;
     isDrawing = false;
     const result = GestureRecognizer.recognize(strokePoints);
-    if (result) castSpell(result);
+    if (result) {
+      castSpell(result);
+    } else if (strokePoints.length >= 2) {
+      const last = strokePoints[strokePoints.length - 1];
+      particles.addText(last.x, last.y - 14, 'Draw a larger rune! (—, ∧, |, ○)', '#f87171', 13);
+    }
     if (strokePoints.length > 1) {
       fadeStrokes.push({ points: strokePoints.slice(), life: 0.35 });
     }
