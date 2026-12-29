@@ -44,6 +44,7 @@
 
   const world = { width: 2200, height: 1000 };
   const camera = { x: 0, y: 0 };
+  const portal = { x: 1020, y: 435, radius: 32 };
   const platforms = [
     { x: 0, y: 940, w: 2200, h: 60, rune: null, activeTimer: Infinity },
     { x: 260, y: 780, w: 260, h: 22, rune: 'bolt', glyph: '—', color: '#ff6b35', activeTimer: 0 },
@@ -248,6 +249,15 @@
     camera.x += (Math.max(0, Math.min(maxCamX, targetCamX)) - camera.x) * Math.min(1, dt * 8);
     camera.y += (Math.max(0, Math.min(maxCamY, targetCamY)) - camera.y) * Math.min(1, dt * 8);
 
+    // Level 1 Portal completion check
+    if (Math.hypot(player.x - portal.x, player.y - portal.y) < player.radius + portal.radius) {
+      score += 250;
+      particles.emit(portal.x, portal.y, '#e5b84b', 28, 180, 5, 0.6);
+      particles.addText(portal.x, portal.y - 40, 'LEVEL COMPLETE! +250', '#fef08a', 20);
+      startWave(wave + 1);
+      return;
+    }
+
     // Wave spawning
     if (enemiesToSpawn > 0) {
       spawnTimer -= dt;
@@ -364,18 +374,39 @@
     ctx.save();
     ctx.translate(-camera.x, -camera.y);
 
-    // Level 1 beginner-friendly tutorial hints
+    // Level 1 beginner-friendly tutorial hints & objective
     if (wave === 1) {
       ctx.save();
       ctx.font = "600 15px 'Segoe UI', sans-serif";
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(244, 239, 230, 0.72)';
-      ctx.fillText('Click & Drag to paint runes:  — Firebolt   ∧ Lightning   | Frost   ○ Shield', world.width / 2, 430);
+      ctx.fillText('Objective: Paint runes (—  ∧  |  ○) to summon platforms & reach the Sanctum Portal!', world.width / 2, 360);
       ctx.font = "13px 'Segoe UI', sans-serif";
       ctx.fillStyle = 'rgba(229, 184, 75, 0.75)';
-      ctx.fillText('Use A / D to move  •  W / Space to jump onto summoned platforms', world.width / 2, 456);
+      ctx.fillText('Use A / D to move  •  W / Space to jump onto summoned platforms', world.width / 2, 386);
       ctx.restore();
     }
+
+    // Draw Sanctum Portal destination
+    ctx.save();
+    ctx.translate(portal.x, portal.y);
+    ctx.shadowColor = '#e5b84b';
+    ctx.shadowBlur = 22;
+    ctx.strokeStyle = '#e5b84b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, portal.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(155, 93, 229, 0.35)';
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.font = "bold 12px 'Segoe UI', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fef08a';
+    ctx.fillText('PORTAL', 0, -portal.radius - 10);
+    ctx.restore();
 
     // Draw platforms (magical rune platforms only appear while active)
     for (const plat of platforms) {
