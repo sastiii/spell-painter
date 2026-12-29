@@ -1,0 +1,440 @@
+(() => {
+  const { Audio, ParticleSystem, GestureRecognizer, Entities } = window.SpellPainter;
+  const { Player, Enemy, Projectile } = Entities;
+
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const hud = document.getElementById('hud');
+  const spellbook = document.getElementById('spellbook');
+  const startScreen = document.getElementById('start-screen');
+  const pauseScreen = document.getElementById('pause-screen');
+  const gameoverScreen = document.getElementById('gameover-screen');
+
+  const hpBar = document.getElementById('hp-bar');
+  const hpText = document.getElementById('hp-text');
+  const manaBar = document.getElementById('mana-bar');
+  const manaText = document.getElementById('mana-text');
+  const waveNumberEl = document.getElementById('wave-number');
+  const scoreNumberEl = document.getElementById('score-number');
+  const finalWaveEl = document.getElementById('final-wave');
+  const finalScoreEl = document.getElementById('final-score');
+
+  const btnStart = document.getElementById('btn-start');
+  const btnResume = document.getElementById('btn-resume');
+  const btnRestartPause = document.getElementById('btn-restart-pause');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnPause = document.getElementById('btn-pause');
+  const btnMute = document.getElementById('btn-mute');
+
+  let state = 'menu'; // menu | playing | paused | gameover
+  let player = null;
+  let enemies = [];
+  let projectiles = [];
+  let lightningBolts = [];
+  let shockwaves = [];
+  let particles = new ParticleSystem();
+
+  let keys = {};
+  let isDrawing = false;
+  let strokePoints = [];
+
+  let score = 0;
+  let wave = 1;
+  let enemiesToSpawn = 0;
+  let spawnTimer = 0;
+  let lastTime = 0;
+
+  const SPELL_COSTS = {
+    bolt: 12,
+    lightning: 24,
+    frost: 22,
+    shield: 28
+  };
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function startGame() {
+    Audio.init();
+    player = new Player(canvas.width / 2, canvas.height / 2);
+    enemies = [];
+    projectiles = [];
+    lightningBolts = [];
+    shockwaves = [];
+    particles = new ParticleSystem();
+    score = 0;
+    wave = 1;
+    startWave(1);
+
+    state = 'playing';
+    startScreen.classList.add('hidden');
+    pauseScreen.classList.add('hidden');
+    gameoverScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+    spellbook.classList.remove('hidden');
+    updateHUD();
+  }
+
+  function startWave(w) {
+    wave = w;
+    enemiesToSpawn = 5 + w * 3;
+    spawnTimer = 0.5;
+    waveNumberEl.textContent = wave;
+    Audio.playWave();
+    particles.addText(canvas.width / 2, canvas.height / 2 - 60, `Wave ${wave}`, '#e5b84b', 26);
+  }
+
+  function spawnEnemy() {
+    const side = Math.floor(Math.random() * 4);
+    let x = 0, y = 0;
+    if (side === 0) { x = Math.random() * canvas.width; y = -30; }
+    else if (side === 1) { x = canvas.width + 30; y = Math.random() * canvas.height; }
+    else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + 30; }
+    else { x = -30; y = Math.random() * canvas.height; }
+
+    const roll = Math.random();
+    let type = 'slime';
+    if (wave >= 2 && roll > 0.55) type = 'goblin';
+    if (wave >= 3 && roll > 0.78) type = 'wraith';
+    if (wave >= 4 && roll > 0.90) type = 'golem';
+
+    enemies.push(new Enemy(x, y, type, wave));
+  }
+
+  function highlightSpell(spell) {
+    const el = document.querySelector(`.spell-item[data-spell="${spell}"]`);
+    if (!el) return;
+    el.classList.add('active-cast');
+    setTimeout(() => el.classList.remove('active-cast'), 320);
+  }
+
+  function castSpell(result) {
+    if (!result) return;
+    const { spell, center, angle } = result;
+    const cost = SPELL_COSTS[spell] || 15;
+
+    if (player.mana < cost) {
+      particles.addText(player.x, player.y - 30, 'Low Mana!', '#60a5fa', 14);
+      return;
+    }
+
+    player.mana -= cost;
+    Audio.playCast(spell);
+    highlightSpell(spell);
+
+    if (spell === 'bolt') {
+      projectiles.push(new Projectile(player.x, player.y, angle, 500, 38, '#ff6b35'));
+      particles.emit(player.x, player.y, '#ff6b35', 10, 120, 4, 0.35);
+    } else if (spell === 'lightning') {
+      // Strike nearest enemy to the drawn rune (or player)
+      let target = null;
+      let bestDist = Infinity;
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - center.x, e.y - center.y);
+        if (d < bestDist) {
+          bestDist = d;
+          target = e;
+        }
+      }
+      if (target) {
+        lightningBolts.push({ x1: target.x, y1: 0, x2: target.x, y2: target.y, life: 0.22 });
+        damageEnemy(target, 75, '#facc15');
+        particles.emit(target.x, target.y, '#facc15', 18, 180, 5, 0.45);
+      } else {
+        lightningBolts.push({ x1: center.x, y1: 0, x2: center.x, y2: center.y, life: 0.22 });
+        particles.emit(center.x, center.y, '#facc15', 12, 140, 4, 0.35);
+      }
+    } else if (spell === 'frost') {
+      shockwaves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 190, color: '#60a5fa', life: 0.35 });
+      for (const e of enemies) {
+        if (Math.hypot(e.x - player.x, e.y - player.y) <= 190) {
+          e.slowTimer = 3.5;
+          damageEnemy(e, 25, '#60a5fa');
+        }
+      }
+    } else if (spell === 'shield') {
+      player.shieldTimer = 3.0;
+      shockwaves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 140, color: '#9b5de5', life: 0.3 });
+      for (const e of enemies) {
+        const d = Math.hypot(e.x - player.x, e.y - player.y);
+        if (d <= 140 && d > 0) {
+          const pushAngle = Math.atan2(e.y - player.y, e.x - player.x);
+          e.x += Math.cos(pushAngle) * 70;
+          e.y += Math.sin(pushAngle) * 70;
+          damageEnemy(e, 20, '#c084fc');
+        }
+      }
+    }
+  }
+
+  function damageEnemy(enemy, amount, color = '#f4efe6') {
+    enemy.hp -= amount;
+    enemy.hitFlash = 0.12;
+    Audio.playHit();
+    particles.addText(enemy.x, enemy.y - enemy.radius - 6, `-${amount}`, color, 15);
+  }
+
+  function updateHUD() {
+    if (!player) return;
+    hpBar.style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+    hpText.textContent = `${Math.max(0, Math.ceil(player.hp))}/${player.maxHp}`;
+    manaBar.style.width = `${Math.max(0, (player.mana / player.maxMana) * 100)}%`;
+    manaText.textContent = `${Math.floor(player.mana)}/${player.maxMana}`;
+    scoreNumberEl.textContent = score;
+  }
+
+  function update(dt) {
+    if (state !== 'playing') return;
+
+    player.update(dt, keys, canvas);
+
+    // Wave spawning
+    if (enemiesToSpawn > 0) {
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnEnemy();
+        enemiesToSpawn--;
+        spawnTimer = Math.max(0.45, 1.5 - wave * 0.08);
+      }
+    } else if (enemies.length === 0) {
+      startWave(wave + 1);
+    }
+
+    // Projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.update(dt);
+      if (p.life <= 0 || p.x < -50 || p.x > canvas.width + 50 || p.y < -50 || p.y > canvas.height + 50) {
+        projectiles.splice(i, 1);
+        continue;
+      }
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        const e = enemies[j];
+        if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius) {
+          damageEnemy(e, p.damage, '#ff9f1c');
+          particles.emit(p.x, p.y, '#ff6b35', 12, 140, 4, 0.35);
+          projectiles.splice(i, 1);
+          break;
+        }
+      }
+    }
+
+    // Enemies
+    for (let i = enemies.length - 1; i >= 0; i--) {
+      const e = enemies[i];
+      if (e.hp <= 0) {
+        score += e.score;
+        particles.emit(e.x, e.y, e.color, 16, 150, 5, 0.45);
+        enemies.splice(i, 1);
+        continue;
+      }
+
+      e.update(dt, player);
+
+      if (Math.hypot(e.x - player.x, e.y - player.y) < e.radius + player.radius) {
+        if (player.shieldTimer <= 0 && player.invulnTimer <= 0) {
+          player.hp -= e.damage;
+          player.invulnTimer = 0.7;
+          Audio.playPlayerHit();
+          particles.emit(player.x, player.y, '#e63946', 14, 150, 4, 0.4);
+          if (player.hp <= 0) {
+            triggerGameOver();
+            return;
+          }
+        }
+      }
+    }
+
+    // Visual effects
+    for (let i = lightningBolts.length - 1; i >= 0; i--) {
+      lightningBolts[i].life -= dt;
+      if (lightningBolts[i].life <= 0) lightningBolts.splice(i, 1);
+    }
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const s = shockwaves[i];
+      s.life -= dt;
+      s.radius += (s.maxRadius / 0.35) * dt;
+      if (s.life <= 0) shockwaves.splice(i, 1);
+    }
+
+    particles.update(dt);
+    updateHUD();
+  }
+
+  function triggerGameOver() {
+    state = 'gameover';
+    Audio.playGameOver();
+    finalWaveEl.textContent = wave;
+    finalScoreEl.textContent = score;
+    hud.classList.add('hidden');
+    spellbook.classList.add('hidden');
+    gameoverScreen.classList.remove('hidden');
+  }
+
+  function drawBackground() {
+    ctx.fillStyle = '#0b0914';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Subtle arcane floor grid
+    ctx.strokeStyle = 'rgba(155, 93, 229, 0.06)';
+    ctx.lineWidth = 1;
+    const step = 60;
+    for (let x = 0; x < canvas.width; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    // Center Sanctum circle
+    ctx.strokeStyle = 'rgba(229, 184, 75, 0.12)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 140, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function draw() {
+    drawBackground();
+    if (state === 'menu') return;
+
+    for (const s of shockwaves) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.life / 0.35);
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const e of enemies) e.draw(ctx);
+    for (const p of projectiles) p.draw(ctx);
+    if (player) player.draw(ctx);
+
+    for (const b of lightningBolts) {
+      ctx.save();
+      ctx.strokeStyle = '#fef08a';
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 18;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      const midX = (b.x1 + b.x2) / 2 + (Math.random() - 0.5) * 30;
+      const midY = (b.y1 + b.y2) / 2;
+      ctx.lineTo(midX, midY);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    particles.draw(ctx);
+
+    // Draw active painted rune stroke
+    if (isDrawing && strokePoints.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = '#e5b84b';
+      ctx.shadowColor = '#9b5de5';
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(strokePoints[0].x, strokePoints[0].y);
+      for (let i = 1; i < strokePoints.length; i++) {
+        ctx.lineTo(strokePoints[i].x, strokePoints[i].y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function loop(timestamp) {
+    const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0);
+    lastTime = timestamp;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  // Input Listeners
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'Escape' && (state === 'playing' || state === 'paused')) {
+      togglePause();
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  function onPointerDown(e) {
+    if (state !== 'playing') return;
+    isDrawing = true;
+    strokePoints = [getPos(e)];
+  }
+
+  function onPointerMove(e) {
+    if (!isDrawing || state !== 'playing') return;
+    const pt = getPos(e);
+    const last = strokePoints[strokePoints.length - 1];
+    if (Math.hypot(pt.x - last.x, pt.y - last.y) > 5) {
+      strokePoints.push(pt);
+    }
+  }
+
+  function onPointerUp() {
+    if (!isDrawing || state !== 'playing') return;
+    isDrawing = false;
+    const result = GestureRecognizer.recognize(strokePoints);
+    if (result) castSpell(result);
+    strokePoints = [];
+  }
+
+  canvas.addEventListener('mousedown', onPointerDown);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerUp);
+
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+  window.addEventListener('touchmove', (e) => { if (isDrawing) e.preventDefault(); onPointerMove(e); }, { passive: false });
+  window.addEventListener('touchend', onPointerUp);
+
+  function togglePause() {
+    if (state === 'playing') {
+      state = 'paused';
+      pauseScreen.classList.remove('hidden');
+    } else if (state === 'paused') {
+      state = 'playing';
+      pauseScreen.classList.add('hidden');
+    }
+  }
+
+  btnStart.addEventListener('click', startGame);
+  btnRestart.addEventListener('click', startGame);
+  btnRestartPause.addEventListener('click', startGame);
+  btnResume.addEventListener('click', togglePause);
+  btnPause.addEventListener('click', togglePause);
+  btnMute.addEventListener('click', () => {
+    const muted = Audio.toggleMute();
+    btnMute.textContent = muted ? '🔇' : '🔊';
+  });
+})();

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Spell Painter — 2D Arcane Fantasy</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top Fantasy HUD -->
+    <header id="hud" class="hidden">
+      <div class="hud-left">
+        <div class="stat-bar">
+          <span class="stat-label">HP</span>
+          <div class="bar-track">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%"></div>
+          </div>
+          <span id="hp-text" class="stat-value">100/100</span>
+        </div>
+        <div class="stat-bar">
+          <span class="stat-label">MANA</span>
+          <div class="bar-track">
+            <div id="mana-bar" class="bar-fill mana-fill" style="width: 100%"></div>
+          </div>
+          <span id="mana-text" class="stat-value">100/100</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="wave-badge">
+          <span class="wave-label">WAVE</span>
+          <span id="wave-number">1</span>
+        </div>
+        <div class="score-badge">
+          <span class="score-label">SCORE</span>
+          <span id="score-number">0</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause Game" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Spellbook Quick Reference -->
+    <aside id="spellbook" class="hidden">
+      <div class="spell-item" data-spell="bolt">
+        <span class="spell-glyph">—</span>
+        <div class="spell-info">
+          <strong>Firebolt</strong>
+          <small>Slash / Line</small>
+        </div>
+      </div>
+      <div class="spell-item" data-spell="lightning">
+        <span class="spell-glyph">∧</span>
+        <div class="spell-info">
+          <strong>Lightning</strong>
+          <small>Triangle / V</small>
+        </div>
+      </div>
+      <div class="spell-item" data-spell="frost">
+        <span class="spell-glyph">|</span>
+        <div class="spell-info">
+          <strong>Frost Nova</strong>
+          <small>Vertical Line</small>
+        </div>
+      </div>
+      <div class="spell-item" data-spell="shield">
+        <span class="spell-glyph">○</span>
+        <div class="spell-info">
+          <strong>Arcane Shield</strong>
+          <small>Circle</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Start Screen Modal -->
+    <div id="start-screen" class="modal-overlay">
+      <div class="modal-card">
+        <div class="crest">✦</div>
+        <h1>Spell Painter</h1>
+        <p class="subtitle">Draw arcane runes in the air to cast spells and defend the Sanctum.</p>
+        <div class="controls-hint">
+          <div><span>Click &amp; Drag</span> to paint a rune</div>
+          <div><span>WASD / Arrows</span> to move your Mage</div>
+        </div>
+        <button id="btn-start" class="primary-btn">Enter the Sanctum</button>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-screen" class="modal-overlay hidden">
+      <div class="modal-card">
+        <h2>Game Paused</h2>
+        <p class="subtitle">The arcane currents are stilled.</p>
+        <button id="btn-resume" class="primary-btn">Resume</button>
+        <button id="btn-restart-pause" class="secondary-btn">Restart</button>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-screen" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="crest fallen">☠</div>
+        <h2>Sanctum Fallen</h2>
+        <p class="subtitle">Your arcane light has faded.</p>
+        <div class="final-stats">
+          <div>Wave Reached: <strong id="final-wave">1</strong></div>
+          <div>Final Score: <strong id="final-score">0</strong></div>
+        </div>
+        <button id="btn-restart" class="primary-btn">Cast Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/gesture.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
